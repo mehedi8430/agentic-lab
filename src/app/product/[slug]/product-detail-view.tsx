@@ -1,0 +1,186 @@
+"use client";
+
+import { useState } from "react";
+import Image from "next/image";
+import { formatPrice, type Product, type Size } from "@/lib/catalog";
+
+type Props = {
+  product: Product;
+};
+
+export function ProductDetailView({ product }: Props) {
+  const [selectedSize, setSelectedSize] = useState<Size | null>(null);
+  const [isAddingToCart, setIsAddingToCart] = useState(false);
+  const [showSizeError, setShowSizeError] = useState(false);
+
+  const handleAddToCart = async () => {
+    if (product.sizes.length > 0 && !selectedSize) {
+      setShowSizeError(true);
+      return;
+    }
+    setShowSizeError(false);
+    setIsAddingToCart(true);
+    // TODO: Implement actual cart integration
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    setIsAddingToCart(false);
+  };
+
+  const handleSizeSelect = (size: Size) => {
+    setSelectedSize(size);
+    setShowSizeError(false);
+  };
+
+  return (
+    <div className="container container--2xl section">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20">
+        {/* Image Gallery */}
+        <div className="flex flex-col gap-6">
+          <div className="aspect-square relative overflow-hidden bg-cream-dark">
+            <Image
+              src={product.image}
+              alt={product.alt}
+              fill
+              className="object-cover"
+              sizes="(max-width: 1024px) 100vw, 50vw"
+              priority
+            />
+          </div>
+        </div>
+
+        {/* Product Info */}
+        <div className="flex flex-col justify-between">
+          <div>
+            <div className="flex items-center gap-4 mb-4">
+              <span className="overline">{product.category}</span>
+              {product.isNew && (
+                <span className="bg-gold text-black text-xs font-medium px-2.5 py-0.5 uppercase tracking-wider">
+                  New Arrival
+                </span>
+              )}
+            </div>
+
+            <h1 className="heading-1 mb-4">{product.name}</h1>
+
+            <div className="flex items-baseline gap-4 mb-8">
+              <span className="heading-3 text-black">
+                {formatPrice(product.price)}
+              </span>
+              {product.originalPrice && (
+                <span className="body-lg text-taupe line-through">
+                  {formatPrice(product.originalPrice)}
+                </span>
+              )}
+            </div>
+
+            <div className="divider mb-8" />
+
+            <p className="body-lg text-charcoal mb-8 leading-relaxed max-w-xl">
+              {product.description}
+            </p>
+
+            {/* Size Selector */}
+            {product.sizes.length > 0 && (
+              <div className="mb-8">
+                <div className="flex items-center justify-between mb-3">
+                  <span className="body-sm font-medium uppercase tracking-wider text-black">
+                    Select Size
+                  </span>
+                  <button
+                    type="button"
+                    className="btn btn--ghost body-xs text-taupe hover:text-gold"
+                  >
+                    Size Guide
+                  </button>
+                </div>
+
+                <div
+                  className="flex flex-wrap gap-3"
+                  role="radiogroup"
+                  aria-label="Select size"
+                >
+                  {product.sizes.map((size: Size) => {
+                    const isSelected = selectedSize === size;
+                    return (
+                      <button
+                        key={size}
+                        type="button"
+                        role="radio"
+                        aria-checked={isSelected}
+                        onClick={() => handleSizeSelect(size)}
+                        className={`min-w-[52px] h-12 px-4 flex items-center justify-center border text-sm font-medium transition-all ${
+                          isSelected
+                            ? "bg-black text-white border-black"
+                            : "bg-white text-black border-sand hover:border-black"
+                        }`}
+                      >
+                        {size}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {showSizeError && (
+                  <p className="body-xs text-error mt-2" role="alert">
+                    Please select a size before adding to cart.
+                  </p>
+                )}
+              </div>
+            )}
+
+            {/* Stock Indicator */}
+            <div className="flex items-center gap-2 mb-8">
+              <span className="w-2 h-2 rounded-full bg-success inline-block" />
+              <span className="body-sm text-charcoal font-medium">In Stock</span>
+              <span className="body-xs text-taupe">— Ready to ship</span>
+            </div>
+
+            {/* Actions */}
+            <div className="flex flex-col gap-4 mb-8">
+              <button
+                type="button"
+                className="btn btn--primary btn--lg btn--full"
+                onClick={handleAddToCart}
+                disabled={isAddingToCart}
+              >
+                {isAddingToCart ? "Adding to Bag..." : "Add to Shopping Bag"}
+              </button>
+            </div>
+
+            {/* Product Details Accordion / Highlights */}
+            <div className="border-t border-sand pt-6 space-y-4">
+              <div className="flex items-center gap-3 text-taupe body-sm">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                >
+                  <rect x="1" y="3" width="15" height="13" />
+                  <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
+                  <circle cx="5.5" cy="18.5" r="2.5" />
+                  <circle cx="18.5" cy="18.5" r="2.5" />
+                </svg>
+                <span>Complimentary express delivery & returns</span>
+              </div>
+              <div className="flex items-center gap-3 text-taupe body-sm">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                >
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                </svg>
+                <span>Authenticity guaranteed</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
