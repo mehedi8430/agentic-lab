@@ -48,7 +48,7 @@ export function FeaturedCategories() {
             >
               <Link
                 href={category.href}
-                className="block aspect-portrait media-zoom relative"
+                className="block aspect-square media-zoom relative"
                 aria-label={category.name}
               >
                 <Image

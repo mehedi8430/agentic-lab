@@ -42,7 +42,7 @@ export function EditorialStories() {
               key={story.title}
               className="flex lg:flex-row gap-8 lg:gap-12 items-start"
             >
-              <div className="relative aspect-video lg:aspect-portrait w-full lg:w-1/2 flex-shrink-0">
+              <div className="relative aspect-landscape lg:aspect-square w-full lg:w-1/2 flex-shrink-0">
                 <Image
                   src={story.image}
                   alt={story.alt}

@@ -8,7 +8,7 @@ import { SiteFooter } from "./_components/site-footer";
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1">
+    <>
       <Hero />
       <FeaturedCategories />
       <EditorialStories />
@@ -16,6 +16,6 @@ export default function Home() {
       <BrandValues />
       <Newsletter />
       <SiteFooter />
-    </div>
+    </>
   );
 }

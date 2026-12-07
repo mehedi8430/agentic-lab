@@ -7,7 +7,8 @@ const featuredProducts = [
     name: "Silk Twill Blouse",
     price: 890,
     category: "Women's Ready-to-Wear",
-    image: "https://images.unsplash.com/photo-1598554747436-c9293d6a588f?w=600&q=80",
+    image:
+      "https://images.unsplash.com/photo-1598554747436-c9293d6a588f?w=600&q=80",
     alt: "Cream silk blouse on model",
   },
   {
@@ -17,7 +18,8 @@ const featuredProducts = [
     originalPrice: 950,
     category: "Women's Ready-to-Wear",
     sale: true,
-    image: "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=600&q=80",
+    image:
+      "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=600&q=80",
     alt: "Black tailored wool trousers",
   },
   {
@@ -25,7 +27,8 @@ const featuredProducts = [
     name: "Cashmere Blend Coat",
     price: 2450,
     category: "Women's Ready-to-Wear",
-    image: "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?w=600&q=80",
+    image:
+      "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?w=600&q=80",
     alt: "Camel cashmere coat on model",
   },
   {
@@ -33,7 +36,8 @@ const featuredProducts = [
     name: "Leather Tote Bag",
     price: 1850,
     category: "Leather Goods",
-    image: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600&q=80",
+    image:
+      "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600&q=80",
     alt: "Tan leather tote bag",
   },
   {
@@ -41,7 +45,8 @@ const featuredProducts = [
     name: "Structured Blazer",
     price: 1250,
     category: "Men's Tailoring",
-    image: "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=600&q=80",
+    image:
+      "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=600&q=80",
     alt: "Navy structured wool blazer",
   },
   {
@@ -49,7 +54,8 @@ const featuredProducts = [
     name: "Gold Signet Ring",
     price: 650,
     category: "Accessories",
-    image: "https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=600&q=80",
+    image:
+      "https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=600&q=80",
     alt: "18k gold signet ring",
   },
   {
@@ -57,7 +63,8 @@ const featuredProducts = [
     name: "Silk Pocket Square",
     price: 180,
     category: "Accessories",
-    image: "https://images.unsplash.com/photo-1601924994987-69e26d50dc26?w=600&q=80",
+    image:
+      "https://images.unsplash.com/photo-1601924994987-69e26d50dc26?w=600&q=80",
     alt: "Printed silk pocket square",
   },
   {
@@ -65,7 +72,8 @@ const featuredProducts = [
     name: "Leather Card Holder",
     price: 320,
     category: "Leather Goods",
-    image: "https://images.unsplash.com/photo-1627123424574-724758594e93?w=600&q=80",
+    image:
+      "https://images.unsplash.com/photo-1627123424574-724758594e93?w=600&q=80",
     alt: "Black leather card holder",
   },
 ];
@@ -107,7 +115,7 @@ export function FeaturedProducts() {
             >
               <a
                 href={`/product/${product.id}`}
-                className="product-card__media aspect-portrait media-zoom block relative overflow-hidden"
+                className="product-card__media aspect-square media-zoom block relative overflow-hidden"
                 aria-label={product.name}
               >
                 <Image

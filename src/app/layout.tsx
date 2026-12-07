@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, DM_Sans, JetBrains_Mono } from "next/font/google";
+import { SiteHeader } from "./_components/site-header";
 import "./globals.css";
 
 const cormorant = Cormorant_Garamond({
@@ -42,7 +43,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a href="#main" className="skip-link">
           Skip to main content
         </a>
-        {children}
+        <SiteHeader />
+        <main id="main" className="flex-1 pt-16 md:pt-20">
+          {children}
+        </main>
       </body>
     </html>
   );
