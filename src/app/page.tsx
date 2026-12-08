@@ -6,7 +6,9 @@ import { BrandValues } from "./_components/brand-values";
 import { Newsletter } from "./_components/newsletter";
 import { SiteFooter } from "./_components/site-footer";
 
-export default function Home() {
+export const instant = false;
+
+export default async function Home() {
   return (
     <>
       <Hero />

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { collections, getCollection } from "@/lib/catalog";
+import { collections, getCollection, getCollectionProducts, type ShopViewSlug } from "@/lib/catalog";
 import { ShopView } from "../_components/shop-view";
 
 export function generateStaticParams() {
@@ -9,7 +9,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({
   params,
-}: PageProps<"/shop/[category]">): Promise<Metadata> {
+}: { params: Promise<{ category: string }> }): Promise<Metadata> {
   const { category } = await params;
   const collection = getCollection(category);
 
@@ -25,9 +25,11 @@ export async function generateMetadata({
   };
 }
 
+export const instant = false;
+
 export default async function CategoryPage({
   params,
-}: PageProps<"/shop/[category]">) {
+}: { params: Promise<{ category: string }> }) {
   const { category } = await params;
   const collection = getCollection(category);
 
@@ -35,5 +37,6 @@ export default async function CategoryPage({
     notFound();
   }
 
-  return <ShopView collection={collection} />;
+  const products = await getCollectionProducts(collection.slug as ShopViewSlug);
+  return <ShopView collection={collection} products={products} />;
 }

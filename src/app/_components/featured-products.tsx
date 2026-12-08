@@ -1,11 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
-import { products, formatPrice, getCategory, type Product } from "@/lib/catalog";
+import { formatPrice, getCategory, getCollectionProducts, type ProductWithImages } from "@/lib/catalog";
 
-// Get the 8 most recent products for the featured section
-const featuredProducts = products.slice(0, 8);
+async function getFeaturedProducts(): Promise<ProductWithImages[]> {
+  const allProducts = await getCollectionProducts("all");
+  // Sort by addedAt descending (newest first) and take first 8
+  return allProducts
+    .sort((a, b) => new Date(b.addedAt).getTime() - new Date(a.addedAt).getTime())
+    .slice(0, 8);
+}
 
-export function FeaturedProducts() {
+export async function FeaturedProducts() {
+  const featuredProducts = await getFeaturedProducts();
+
   return (
     <section className="section bg-white">
       <div className="container container--2xl">
@@ -35,7 +42,7 @@ export function FeaturedProducts() {
         </header>
 
         <div className="grid grid--2 lg:grid--4 gap-6 lg:gap-8">
-          {featuredProducts.map((product: Product) => {
+          {featuredProducts.map((product: ProductWithImages) => {
             const category = getCategory(product.category);
             return (
               <article

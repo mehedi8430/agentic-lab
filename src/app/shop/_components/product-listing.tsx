@@ -3,12 +3,11 @@
 import { useId, useMemo, useState } from "react";
 import {
   availableSizes,
-  getCollectionProducts,
   priceBands,
   type PriceBandId,
-  type ShopViewSlug,
   type Size,
-} from "@/lib/catalog";
+  type ProductWithImages,
+} from "@/lib/catalog-shared";
 import { ProductCard } from "./product-card";
 
 type SortOption = "featured" | "newest" | "price-asc" | "price-desc";
@@ -21,10 +20,11 @@ const sortOptions: { value: SortOption; label: string }[] = [
 ];
 
 type ProductListingProps = {
-  collection: ShopViewSlug;
+  collection: string;
+  products: ProductWithImages[];
 };
 
-export function ProductListing({ collection }: ProductListingProps) {
+export function ProductListing({ collection, products: initialProducts }: ProductListingProps) {
   const [selectedSizes, setSelectedSizes] = useState<Size[]>([]);
   const [priceBandId, setPriceBandId] = useState<PriceBandId | null>(null);
   const [sort, setSort] = useState<SortOption>("featured");
@@ -33,15 +33,10 @@ export function ProductListing({ collection }: ProductListingProps) {
   const filterPanelId = useId();
   const sortId = useId();
 
-  const collectionProducts = useMemo(
-    () => getCollectionProducts(collection),
-    [collection],
-  );
-
   const visibleProducts = useMemo(() => {
     const band = priceBands.find((item) => item.id === priceBandId);
 
-    const filtered = collectionProducts.filter((product) => {
+    const filtered = initialProducts.filter((product) => {
       const matchesSize =
         selectedSizes.length === 0 ||
         product.sizes.some((size) => selectedSizes.includes(size));
@@ -66,7 +61,7 @@ export function ProductListing({ collection }: ProductListingProps) {
       default:
         return filtered;
     }
-  }, [collectionProducts, priceBandId, selectedSizes, sort]);
+  }, [initialProducts, priceBandId, selectedSizes, sort]);
 
   const activeFilterCount = selectedSizes.length + (priceBandId ? 1 : 0);
 

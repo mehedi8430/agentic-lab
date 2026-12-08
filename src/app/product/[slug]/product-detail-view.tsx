@@ -2,16 +2,19 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { formatPrice, type Product, type Size } from "@/lib/catalog";
+import { formatPriceDollars as formatPrice, type ProductWithImages, type Size } from "@/lib/catalog-shared";
 
 type Props = {
-  product: Product;
+  product: ProductWithImages;
 };
 
 export function ProductDetailView({ product }: Props) {
   const [selectedSize, setSelectedSize] = useState<Size | null>(null);
   const [isAddingToCart, setIsAddingToCart] = useState(false);
   const [showSizeError, setShowSizeError] = useState(false);
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+
+  const currentImage = product.images[currentImageIndex] || { url: product.image, alt: product.alt };
 
   const handleAddToCart = async () => {
     if (product.sizes.length > 0 && !selectedSize) {
@@ -30,6 +33,8 @@ export function ProductDetailView({ product }: Props) {
     setShowSizeError(false);
   };
 
+  const isInStock = product.stockQuantity > 0;
+
   return (
     <div className="container container--2xl section">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20">
@@ -37,14 +42,40 @@ export function ProductDetailView({ product }: Props) {
         <div className="flex flex-col gap-6">
           <div className="aspect-square relative overflow-hidden bg-cream-dark">
             <Image
-              src={product.image}
-              alt={product.alt}
+              src={currentImage.url}
+              alt={currentImage.alt}
               fill
               className="object-cover"
               sizes="(max-width: 1024px) 100vw, 50vw"
               priority
             />
           </div>
+
+          {/* Thumbnail gallery */}
+          {product.images.length > 1 && (
+            <div className="flex gap-3 overflow-x-auto pb-2">
+              {product.images.map((img, index) => (
+                <button
+                  key={index}
+                  type="button"
+                  onClick={() => setCurrentImageIndex(index)}
+                  aria-label={`View image ${index + 1}`}
+                  aria-current={index === currentImageIndex ? 'true' : 'false'}
+                  className={`shrink-0 w-20 h-20 relative overflow-hidden rounded border-2 transition-colors ${
+                    index === currentImageIndex ? 'border-black' : 'border-transparent hover:border-sand'
+                  }`}
+                >
+                  <Image
+                    src={img.url}
+                    alt={img.alt}
+                    fill
+                    className="object-cover"
+                    sizes="80px"
+                  />
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Product Info */}
@@ -63,11 +94,11 @@ export function ProductDetailView({ product }: Props) {
 
             <div className="flex items-baseline gap-4 mb-8">
               <span className="heading-3 text-black">
-                {formatPrice(product.price)}
+                {formatPrice(Math.round(product.price * 100))}
               </span>
               {product.originalPrice && (
                 <span className="body-lg text-taupe line-through">
-                  {formatPrice(product.originalPrice)}
+                  {formatPrice(Math.round(product.originalPrice * 100))}
                 </span>
               )}
             </div>
@@ -129,9 +160,13 @@ export function ProductDetailView({ product }: Props) {
 
             {/* Stock Indicator */}
             <div className="flex items-center gap-2 mb-8">
-              <span className="w-2 h-2 rounded-full bg-success inline-block" />
-              <span className="body-sm text-charcoal font-medium">In Stock</span>
-              <span className="body-xs text-taupe">— Ready to ship</span>
+              <span className={`w-2 h-2 rounded-full inline-block ${isInStock ? 'bg-success' : 'bg-error'}`} />
+              <span className="body-sm text-charcoal font-medium">
+                {isInStock ? 'In Stock' : 'Out of Stock'}
+              </span>
+              {isInStock && (
+                <span className="body-xs text-taupe">— Ready to ship</span>
+              )}
             </div>
 
             {/* Actions */}
@@ -140,9 +175,9 @@ export function ProductDetailView({ product }: Props) {
                 type="button"
                 className="btn btn--primary btn--lg btn--full"
                 onClick={handleAddToCart}
-                disabled={isAddingToCart}
+                disabled={isAddingToCart || !isInStock}
               >
-                {isAddingToCart ? "Adding to Bag..." : "Add to Shopping Bag"}
+                {isAddingToCart ? "Adding to Bag..." : isInStock ? "Add to Shopping Bag" : "Out of Stock"}
               </button>
             </div>
 

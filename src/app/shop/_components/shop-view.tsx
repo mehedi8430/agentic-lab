@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { SiteFooter } from "@/app/_components/site-footer";
-import { shopNav, type Collection } from "@/lib/catalog";
+import { shopNav, type Collection, type ProductWithImages } from "@/lib/catalog";
 import { ProductListing } from "./product-listing";
 
 type ShopViewProps = {
   collection: Collection;
+  products: ProductWithImages[];
 };
 
-export function ShopView({ collection }: ShopViewProps) {
+export function ShopView({ collection, products }: ShopViewProps) {
   const activeHref =
     collection.slug === "all"
       ? "/shop"
@@ -83,7 +84,7 @@ export function ShopView({ collection }: ShopViewProps) {
           />
         </nav>
 
-        <ProductListing collection={collection.slug} key={collection.slug} />
+        <ProductListing collection={collection.slug} products={products} key={collection.slug} />
       </section>
 
       <SiteFooter />

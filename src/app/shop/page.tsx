@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { allCollection } from "@/lib/catalog";
+import { allCollection, getCollectionProducts } from "@/lib/catalog";
 import { ShopView } from "./_components/shop-view";
 
 export const metadata: Metadata = {
@@ -7,6 +7,9 @@ export const metadata: Metadata = {
   description: allCollection.description,
 };
 
-export default function ShopPage() {
-  return <ShopView collection={allCollection} />;
+export const instant = false;
+
+export default async function ShopPage() {
+  const products = await getCollectionProducts("all");
+  return <ShopView collection={allCollection} products={products} />;
 }
