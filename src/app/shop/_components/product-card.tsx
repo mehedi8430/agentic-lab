@@ -4,7 +4,7 @@ import {
   formatPrice,
   getCategory,
   type Product,
-} from "@/lib/catalog";
+} from "@/lib/catalog-shared";
 
 type ProductCardProps = {
   product: Product;
