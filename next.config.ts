@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   reactCompiler: true,
   images: {
+    qualities: [75, 80, 82, 85],
     remotePatterns: [
       {
         protocol: "https",
