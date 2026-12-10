@@ -34,6 +34,12 @@ yarn-error.log*
 .env*
 !.env.example
 
+# lock files
+/package-lock.json
+/yarn.lock
+/pnpm-lock.yaml
+/bun.lock
+
 # vercel
 .vercel
 
