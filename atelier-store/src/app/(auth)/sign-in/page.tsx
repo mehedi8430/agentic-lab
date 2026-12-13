@@ -22,6 +22,7 @@ export default function SignInPage() {
         email,
         password,
       });
+      console.log({ result });
 
       if (result.error) {
         setError(result.error.message || "Failed to sign in");
@@ -98,10 +99,7 @@ export default function SignInPage() {
             <span className="text-neutral-600">
               Don&apos;t have an account?{" "}
             </span>
-            <Link
-              href="/sign-up"
-              className="font-medium hover:underline"
-            >
+            <Link href="/sign-up" className="font-medium hover:underline">
               Sign up
             </Link>
           </div>

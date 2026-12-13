@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useSession } from "@/lib/auth-client";
+import { useSession, signOut } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
 
 const navItems = [
@@ -17,7 +17,8 @@ function HeaderActions() {
   const router = useRouter();
 
   const handleSignOut = async () => {
-    await fetch("/api/auth/sign-out", { method: "POST" });
+    await signOut();
+    router.push("/sign-in");
     router.refresh();
   };
 

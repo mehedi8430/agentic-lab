@@ -2,15 +2,17 @@
 
 import { useEffect } from "react";
 import { useSession } from "@/lib/auth-client";
+import { useRouter } from "next/navigation";
 
 export default function AdminPage() {
   const { data, isPending, isRefetching } = useSession();
+  const router = useRouter();
 
   useEffect(() => {
-    if (!data?.user) {
-      window.location.href = window.location.origin + "/sign-in";
+    if (!isPending && !isRefetching && !data?.user) {
+      router.push("/sign-in");
     }
-  }, [data?.user]);
+  }, [isPending, isRefetching, data?.user, router]);
 
   if (isPending || isRefetching) {
     return (
@@ -30,7 +32,7 @@ export default function AdminPage() {
   const userRole = (data.user as any).role;
 
   if (userRole !== "admin") {
-    window.location.assign(window.location.origin + "/account");
+    router.push("/account");
     return null;
   }
 

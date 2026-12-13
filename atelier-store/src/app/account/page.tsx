@@ -2,16 +2,18 @@
 
 import { useEffect } from "react";
 import { useSession } from "@/lib/auth-client";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 
 export default function AccountPage() {
   const { data, isPending, isRefetching } = useSession();
+  const router = useRouter();
 
   useEffect(() => {
-    if (!data?.user) {
-      window.location.href = window.location.origin + "/sign-in";
+    if (!isPending && !isRefetching && !data?.user) {
+      router.push("/sign-in");
     }
-  }, [data?.user]);
+  }, [isPending, isRefetching, data?.user, router]);
 
   if (isPending || isRefetching) {
     return (
@@ -47,7 +49,9 @@ export default function AccountPage() {
           </div>
           <div>
             <p className="text-sm text-neutral-600 mb-2">Role</p>
-            <span className={`text-sm font-medium ${role === "admin" ? "text-gold" : "text-neutral-600"}`}>
+            <span
+              className={`text-sm font-medium ${role === "admin" ? "text-gold" : "text-neutral-600"}`}
+            >
               {role}
             </span>
           </div>
@@ -102,7 +106,8 @@ export default function AccountPage() {
       <div className="bg-white p-6 rounded-xl border border-neutral-200">
         <h2 className="heading-2 mb-4">Account Management</h2>
         <p className="text-neutral-600">
-          Manage your account settings, update your password, or view your activity.
+          Manage your account settings, update your password, or view your
+          activity.
         </p>
         {/* TODO: Add order history, address management, and other features in future iterations */}
       </div>
