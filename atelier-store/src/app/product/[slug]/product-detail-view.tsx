@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
 import { formatPriceDollars as formatPrice, type ProductWithImages, type Size } from "@/lib/catalog-shared";
+import { addToCart, type CartItem } from "@/lib/cart";
 
 type Props = {
   product: ProductWithImages;
@@ -13,6 +14,7 @@ export function ProductDetailView({ product }: Props) {
   const [isAddingToCart, setIsAddingToCart] = useState(false);
   const [showSizeError, setShowSizeError] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [showSuccess, setShowSuccess] = useState(false);
 
   const currentImage = product.images[currentImageIndex] || { url: product.image, alt: product.alt };
 
@@ -23,9 +25,28 @@ export function ProductDetailView({ product }: Props) {
     }
     setShowSizeError(false);
     setIsAddingToCart(true);
-    // TODO: Implement actual cart integration
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    setIsAddingToCart(false);
+
+    // Add to cart with stock validation
+    // If product has sizes, the selectedSize is required; otherwise pass undefined
+    const sizeToUse = product.sizes.length > 0 ? selectedSize : undefined;
+
+    try {
+      const result = await addToCart(product.slug, sizeToUse, 1);
+
+      if (result.added) {
+        setShowSuccess(true);
+        // Reset success state after a moment
+        setTimeout(() => setShowSuccess(false), 2000);
+      } else {
+        // Show error from stock validation
+        setShowSizeError(true); // Reuse error state for stock errors
+        setTimeout(() => setShowSizeError(false), 3000);
+      }
+    } catch (error) {
+      console.error('Error adding to cart:', error);
+    } finally {
+      setIsAddingToCart(false);
+    }
   };
 
   const handleSizeSelect = (size: Size) => {
@@ -34,6 +55,13 @@ export function ProductDetailView({ product }: Props) {
   };
 
   const isInStock = product.stockQuantity > 0;
+
+  useEffect(() => {
+    // Initialize selected size if not set but product has sizes
+    if (product.sizes.length > 0 && !selectedSize) {
+      setSelectedSize(product.sizes[0]);
+    }
+  }, [product.sizes, selectedSize]);
 
   return (
     <div className="container container--2xl section">
@@ -179,6 +207,11 @@ export function ProductDetailView({ product }: Props) {
               >
                 {isAddingToCart ? "Adding to Bag..." : isInStock ? "Add to Shopping Bag" : "Out of Stock"}
               </button>
+              {showSuccess && (
+                <span className="text-sm text-green-600">
+                  Added to shopping bag!
+                </span>
+              )}
             </div>
 
             {/* Product Details Accordion / Highlights */}

@@ -1,8 +1,11 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSession, signOut } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
+import { CartBadge } from "@/components/cart-badge";
+import { CartSummary } from "@/components/cart-summary";
 
 const navItems = [
   { href: "/shop/women", label: "Women" },
@@ -12,7 +15,7 @@ const navItems = [
   { href: "/about", label: "Our Story" },
 ];
 
-function HeaderActions() {
+function HeaderActions({ onCartToggle }: { onCartToggle: () => void }) {
   const { data: session, isPending } = useSession();
   const router = useRouter();
 
@@ -46,6 +49,7 @@ function HeaderActions() {
         >
           Sign up
         </Link>
+        <CartBadge onToggle={onCartToggle} />
       </div>
     );
   }
@@ -72,7 +76,7 @@ function HeaderActions() {
       </Link>
 
       {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-      {((session.user as any).role === "admin") && (
+      {(session.user as any)?.role === "admin" && (
         <Link
           href="/admin"
           className="link text-black hover:text-gold transition-colors"
@@ -94,28 +98,7 @@ function HeaderActions() {
         </Link>
       )}
 
-      <Link
-        href="/cart"
-        className="relative link text-black hover:text-gold transition-colors"
-        aria-label="Shopping Cart"
-      >
-        <svg
-          width="20"
-          height="20"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          aria-hidden="true"
-        >
-          <circle cx="9" cy="21" r="1" />
-          <circle cx="20" cy="21" r="1" />
-          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
-        </svg>
-        <span className="absolute -top-1 -right-1 w-5 h-5 bg-gold text-black text-xs font-medium rounded-full flex items-center justify-center">
-          0
-        </span>
-      </Link>
+      <CartBadge onToggle={onCartToggle} />
 
       <button
         onClick={handleSignOut}
@@ -128,39 +111,100 @@ function HeaderActions() {
 }
 
 export function SiteHeader() {
+  const [isCartOpen, setIsCartOpen] = useState(false);
+
+  // Cart drawer styles injection
+  useEffect(() => {
+    const styleId = "cart-drawer-styles";
+    if (!document.getElementById(styleId)) {
+      const styleSheet = document.createElement("style");
+      styleSheet.id = styleId;
+      styleSheet.textContent = `
+        .cart-overlay {
+          position: fixed;
+          inset: 0;
+          background: rgba(0, 0, 0, 0.5);
+          backdrop-filter: blur(4px);
+          z-index: 100;
+          opacity: 0;
+          visibility: hidden;
+          transition: opacity 0.2s ease, visibility 0.2s ease;
+        }
+        .cart-overlay.active {
+          opacity: 1;
+          visibility: visible;
+        }
+        .cart-drawer {
+          position: fixed;
+          right: 0;
+          top: 0;
+          bottom: 0;
+          width: 400px;
+          max-width: 80vw;
+          background: white;
+          z-index: 101;
+          transform: translateX(100%);
+          transition: transform 0.3s ease;
+          height: 100%;
+          overflow-y: auto;
+        }
+        .cart-drawer.active {
+          transform: translateX(0);
+        }
+      `;
+      document.head.appendChild(styleSheet);
+    }
+  }, []);
+
+  const handleCartToggle = () => setIsCartOpen(!isCartOpen);
+
   return (
-    <header className="fixed top-0 left-0 right-0 z-[var(--z-sticky)] bg-cream/95 backdrop-blur-sm border-b border-border">
-      <div className="container container--2xl">
-        <div className="flex items-center justify-between h-16 md:h-20">
-          {/* Logo */}
-          <Link
-            href="/"
-            className="flex items-center gap-2 font-heading text-2xl font-medium text-black hover:text-gold transition-colors"
-            aria-label="Atelier Store Home"
-          >
-            Atelier<span className="text-gold">Store</span>
-          </Link>
+    <>
+      <header className="fixed top-0 left-0 right-0 z-[var(--z-sticky)] bg-cream/95 backdrop-blur-sm border-b border-border">
+        <div className="container container--2xl">
+          <div className="flex items-center justify-between h-16 md:h-20">
+            {/* Logo */}
+            <Link
+              href="/"
+              className="flex items-center gap-2 font-heading text-2xl font-medium text-black hover:text-gold transition-colors"
+              aria-label="Atelier Store Home"
+            >
+              Atelier<span className="text-gold">Store</span>
+            </Link>
 
-          {/* Desktop Navigation */}
-          <nav
-            className="hidden md:flex items-center gap-10"
-            aria-label="Main navigation"
-          >
-            <ul className="nav-list">
-              {navItems.map((item) => (
-                <li key={item.href}>
-                  <Link href={item.href} className="nav-link">
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
+            {/* Desktop Navigation */}
+            <nav
+              className="hidden md:flex items-center gap-10"
+              aria-label="Main navigation"
+            >
+              <ul className="nav-list">
+                {navItems.map((item) => (
+                  <li key={item.href}>
+                    <Link href={item.href} className="nav-link">
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
 
-          {/* Right-side Actions */}
-          <HeaderActions />
+            {/* Right-side Actions */}
+            <HeaderActions onCartToggle={handleCartToggle} />
+          </div>
         </div>
+      </header>
+
+      {/* Cart drawer when cart is open */}
+      <div
+        className={`cart-overlay ${isCartOpen ? "active" : ""}`}
+        onClick={() => setIsCartOpen(false)}
+      />
+      <div
+        className={`cart-drawer ${isCartOpen ? "active" : ""}`}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {isCartOpen && <CartSummary onClose={() => setIsCartOpen(false)} />}
       </div>
-    </header>
+    </>
   );
 }
