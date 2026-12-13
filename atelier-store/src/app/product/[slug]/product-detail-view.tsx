@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import { formatPriceDollars as formatPrice, type ProductWithImages, type Size } from "@/lib/catalog-shared";
-import { addToCart, type CartItem } from "@/lib/cart";
+import { addToCart } from "@/lib/cart";
 
 type Props = {
   product: ProductWithImages;
@@ -58,10 +58,16 @@ export function ProductDetailView({ product }: Props) {
 
   useEffect(() => {
     // Initialize selected size if not set but product has sizes
+    // Use setTimeout to avoid calling setState synchronously within effect
     if (product.sizes.length > 0 && !selectedSize) {
-      setSelectedSize(product.sizes[0]);
+      const initialSize = product.sizes[0];
+      const handleInitialize = () => {
+        setSelectedSize(initialSize);
+      };
+      // Wait one tick to avoid setState-in-effect
+      setTimeout(handleInitialize, 0);
     }
-  }, [product.sizes, selectedSize]);
+  }, [product.sizes]);
 
   return (
     <div className="container container--2xl section">

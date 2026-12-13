@@ -16,7 +16,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ items: [] });
     }
 
-    const productIdentifiers = items.map((i: any) => i.productId);
+    const productIdentifiers = items.map((i) => (typeof i === 'object' && i !== null ? i.productId : undefined));
 
     // Fetch products matching either slug or id
     // Since some might be slugs, let's query by slug first, or both
@@ -46,7 +46,7 @@ export async function POST(request: Request) {
         .where(inArray(imagesTable.productId, productIds))
       : [];
 
-    const enrichedItems = items.map((item: any) => {
+    const enrichedItems = items.map((item) => {
       const product = matchedProducts.find(
         (p) => p.slug === item.productId || p.id === item.productId
       );

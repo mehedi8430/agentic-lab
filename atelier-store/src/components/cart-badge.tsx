@@ -1,20 +1,16 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useMemo } from "react";
 import { getItemCount } from "@/lib/cart";
 import Link from "next/link";
 
 /**
  * Cart badge showing item count in the header.
  * Renders as a small circle with the total item count.
- * Calls onToggle when clicked to open/close the cart drawer.
+ * Links to the dedicated cart page.
  */
-export function CartBadge({ onToggle }: { onToggle?: () => void }) {
+export function CartBadge() {
   const count = useMemo(() => getItemCount(), []);
-
-  const handleClick = () => {
-    onToggle?.();
-  };
 
   return (
     <span className="relative inline-block">
@@ -22,7 +18,6 @@ export function CartBadge({ onToggle }: { onToggle?: () => void }) {
         href="/cart"
         className="relative link text-black hover:text-gold transition-colors"
         aria-label="Shopping Cart"
-        onClick={handleClick}
       >
         <svg
           width="20"

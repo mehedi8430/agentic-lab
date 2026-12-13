@@ -39,9 +39,15 @@ export function loadCart(): CartItem[] {
     const parsed = JSON.parse(stored);
 
     // Validate structure: ensure each item has required fields
-    return parsed.filter((item: any) =>
-      item && item.productId && typeof item.quantity === 'number' && item.quantity > 0
-    ) as CartItem[];
+    return parsed.filter(
+      (item: unknown): item is CartItem =>
+        typeof item === 'object' &&
+        item !== null &&
+        'productId' in item &&
+        typeof (item as CartItem).productId === 'string' &&
+        typeof (item as CartItem).quantity === 'number' &&
+        (item as CartItem).quantity > 0
+    );
   } catch (e) {
     console.error('Failed to load cart from localStorage', e);
     return [];
@@ -87,7 +93,7 @@ export async function addToCart(
   quantity: number = 1
 ): Promise<{ added: boolean; newQuantity: number; error?: string }> {
   // Get current cart
-  let cart = getCart();
+  const cart = getCart();
 
   // Find existing item with same productId and size
   const existingIndex = cart.findIndex(
@@ -153,7 +159,7 @@ export function updateCartQuantity(
   quantity: number,
   size?: Size | null
 ): { success: boolean; cart: CartItem[]; error?: string } {
-  let cart = getCart();
+  const cart = getCart();
 
   const itemIndex = cart.findIndex(
     (item) => item.productId === productId && item.size === size

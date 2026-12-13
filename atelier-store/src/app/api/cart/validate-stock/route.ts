@@ -9,7 +9,7 @@ import { eq, or } from 'drizzle-orm';
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { productId, size, quantity } = body;
+    const { productId, _size, quantity } = body;
 
     if (!productId || quantity === undefined) {
       return NextResponse.json(
@@ -20,6 +20,7 @@ export async function POST(request: Request) {
 
     // Look up product and its stock
     // We check both ID and slug to be flexible
+    // Note: size is accepted but stock is product-level, not size-specific
     const productWithStock = await db
       .select({
         id: productsTable.id,

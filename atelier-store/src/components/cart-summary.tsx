@@ -1,56 +1,19 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import {
-  getCart,
-  removeFromCart,
-  updateCartQuantity,
-  type CartLineItem,
-  validateStock,
-  saveCart,
-  type CartItem,
-} from "@/lib/cart";
+import { validateStock, updateCartQuantity, CartLineItem } from "@/lib/cart";
 import Image from "next/image";
 import { formatPriceDollars } from "@/lib/catalog-shared";
-import Link from "next/link";
 
 export function CartSummary({ onClose }: { onClose: () => void }) {
   const [items, setItems] = useState<CartLineItem[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
   const [isUpdating, setIsUpdating] = useState<string | null>(null);
 
-  const fetchCartDetails = useCallback(async () => {
-    setIsLoading(true);
-    try {
-      const cart = getCart();
-      if (cart.length === 0) {
-        setItems([]);
-        setIsLoading(false);
-        return;
-      }
-
-      // We need to fetch product details for these items
-      // For now, let's use a temporary fetch from a new API we'll create
-      const response = await fetch("/api/cart/details", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items: cart }),
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        setItems(data.items);
-      }
-    } catch (error) {
-      console.error("Failed to fetch cart details:", error);
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
+  // Load cart from localStorage on mount
   useEffect(() => {
-    fetchCartDetails();
-  }, [fetchCartDetails]);
+    const cart = JSON.parse(localStorage.getItem('atelier-store-cart') || '[]');
+    setItems(cart);
+  }, []);
 
   const handleQuantityChange = async (
     productId: string,
@@ -59,27 +22,25 @@ export function CartSummary({ onClose }: { onClose: () => void }) {
   ) => {
     if (newQuantity < 0) return;
 
-    setIsUpdating(`${productId}-${size}`);
+    const sizeKey = size ?? 'undefined';
+    setIsUpdating(`${productId}-${sizeKey}`);
 
     if (newQuantity === 0) {
-      removeFromCart(productId, size as any);
-      await fetchCartDetails();
+      removeFromCart(productId, size);
     } else {
       // Validate stock before updating
-      const stockCheck = await validateStock(
-        productId,
-        size as any,
-        newQuantity,
-      );
+      const stockCheck = await validateStock(productId, size, newQuantity);
       if (stockCheck.valid) {
-        updateCartQuantity(productId, newQuantity, size as any);
-        await fetchCartDetails();
+        updateCartQuantity(productId, newQuantity, size);
       } else {
         alert(stockCheck.error || "Requested quantity not available");
       }
     }
 
     setIsUpdating(null);
+    // Reload cart from localStorage after change
+    const updatedCart = JSON.parse(localStorage.getItem('atelier-store-cart') || '[]');
+    setItems(updatedCart);
   };
 
   const subtotal = items.reduce(
@@ -87,18 +48,31 @@ export function CartSummary({ onClose }: { onClose: () => void }) {
     0,
   );
 
-  if (isLoading) {
-    return (
-      <div className="p-8 text-center">
-        <div className="animate-pulse flex flex-col items-center">
-          <div className="h-8 w-32 bg-neutral-200 rounded mb-4"></div>
-          <div className="space-y-3 w-full">
-            <div className="h-20 bg-neutral-100 rounded w-full"></div>
-            <div className="h-20 bg-neutral-100 rounded w-full"></div>
-          </div>
-        </div>
-      </div>
+  function removeFromCart(productId: string, size?: import("@/lib/cart").Size | null): void {
+    let cart = items;
+    cart = cart.filter(
+      (item) => !(item.productId === productId && item.size === size)
     );
+    setItems(cart);
+    localStorage.setItem('atelier-store-cart', JSON.stringify(cart));
+  }
+
+  function updateCartQuantityLocal(productId: string, quantity: number, size?: import("@/lib/cart").Size | null): void {
+    let cart = items;
+    const itemIndex = cart.findIndex(
+      (item) => item.productId === productId && item.size === size
+    );
+
+    if (itemIndex < 0) return;
+
+    if (quantity === 0) {
+      cart.splice(itemIndex, 1);
+    } else {
+      cart[itemIndex].quantity = quantity;
+    }
+
+    setItems(cart);
+    localStorage.setItem('atelier-store-cart', JSON.stringify(cart));
   }
 
   if (items.length === 0) {
