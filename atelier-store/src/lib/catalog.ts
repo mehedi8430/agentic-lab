@@ -9,7 +9,6 @@ import {
 } from '../db/schema';
 import { eq, desc, asc, isNotNull } from 'drizzle-orm';
 import type { CategorySlug, ProductWithImages, ShopViewSlug } from './catalog-shared';
-
 export * from './catalog-shared';
 
 // Map database product row to Product type
@@ -21,11 +20,19 @@ function mapProductRow(
 ): ProductWithImages {
   const primaryImage = productImages.find(img => img.isPrimary) || productImages[0];
 
+  // Ensure priceCents is a valid number
+  let priceCents = product.priceCents;
+  if (typeof priceCents !== 'number' || priceCents < 0) {
+    console.warn(`Invalid priceCents for product ${product.slug}: ${priceCents}`);
+    // For now, use 0 to avoid NaN
+    priceCents = 0;
+  }
+
   return {
     slug: product.slug,
     name: product.name,
     category: categorySlug,
-    price: product.priceCents / 100,
+    price: priceCents / 100,
     originalPrice: product.originalPriceCents ? product.originalPriceCents / 100 : undefined,
     isNew: product.isNew,
     sizes: [], // Will be populated from variants later if needed
@@ -58,7 +65,7 @@ export async function getAllProducts(): Promise<ProductWithImages[]> {
     .leftJoin(stockTable, eq(stockTable.productId, productsTable.id))
     .orderBy(desc(productsTable.addedAt));
 
-  // Group by product
+  // Group by product.slug instead of product.id
   const productMap = new Map<string, {
     product: typeof productsTable.$inferSelect;
     category: typeof categoriesTable.$inferSelect;
@@ -67,11 +74,11 @@ export async function getAllProducts(): Promise<ProductWithImages[]> {
   }>();
 
   for (const row of result) {
-    const existing = productMap.get(row.product.id);
+    const existing = productMap.get(row.product.slug);
     if (existing) {
       if (row.image) existing.images.push(row.image);
     } else {
-      productMap.set(row.product.id, {
+      productMap.set(row.product.slug, {
         product: row.product,
         category: row.category!,
         images: row.image ? [row.image] : [],
