@@ -5,7 +5,11 @@ import {
   images as imagesTable,
   stock as stockTable,
 } from '@/db/schema';
-import { inArray, eq } from 'drizzle-orm';
+import { inArray, eq, or } from 'drizzle-orm';
+
+const isUuid = (id: string) =>
+  id.length === 36 &&
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
 
 export async function POST(request: Request) {
   try {
@@ -16,10 +20,32 @@ export async function POST(request: Request) {
       return NextResponse.json({ items: [] });
     }
 
-    const productIdentifiers = items.map((i) => (typeof i === 'object' && i !== null ? i.productId : undefined));
+    const productIdentifiers = items
+      .map((i) => (typeof i === 'object' && i !== null ? i.productId : undefined))
+      .filter((id): id is string => typeof id === 'string' && id.length > 0);
+
+    if (productIdentifiers.length === 0) {
+      return NextResponse.json({ items: [] });
+    }
+
+    const uuids = productIdentifiers.filter(isUuid);
+    const slugs = productIdentifiers.filter((id) => !isUuid(id));
+
+    const conditions = [];
+    if (slugs.length > 0) {
+      conditions.push(inArray(productsTable.slug, slugs));
+    }
+    if (uuids.length > 0) {
+      conditions.push(inArray(productsTable.id, uuids));
+    }
+
+    if (conditions.length === 0) {
+      return NextResponse.json({ items: [] });
+    }
+
+    const whereClause = conditions.length > 1 ? or(...conditions) : conditions[0];
 
     // Fetch products matching either slug or id
-    // Since some might be slugs, let's query by slug first, or both
     const matchedProducts = await db
       .select({
         id: productsTable.id,
@@ -30,7 +56,7 @@ export async function POST(request: Request) {
       })
       .from(productsTable)
       .leftJoin(stockTable, eq(stockTable.productId, productsTable.id))
-      .where(inArray(productsTable.slug, productIdentifiers));
+      .where(whereClause);
 
     // Also fetch images for these products
     const productIds = matchedProducts.map((p) => p.id);
@@ -47,6 +73,8 @@ export async function POST(request: Request) {
       : [];
 
     const enrichedItems = items.map((item) => {
+      if (typeof item !== 'object' || item === null || !item.productId) return null;
+
       const product = matchedProducts.find(
         (p) => p.slug === item.productId || p.id === item.productId
       );
@@ -56,14 +84,18 @@ export async function POST(request: Request) {
       const productImages = images.filter((img) => img.productId === product.id);
       const primaryImage = productImages.find((img) => img.isPrimary) || productImages[0];
 
+      const priceInDollars = typeof product.priceCents === 'number' && !isNaN(product.priceCents)
+        ? product.priceCents / 100
+        : 0;
+
       return {
         productId: item.productId,
         size: item.size,
-        quantity: item.quantity,
-        price: product.priceCents / 100,
-        name: product.name,
+        quantity: typeof item.quantity === 'number' && item.quantity > 0 ? item.quantity : 1,
+        price: priceInDollars,
+        name: product.name || 'Untitled Product',
         image: primaryImage?.url || '',
-        alt: primaryImage?.alt || product.name,
+        alt: primaryImage?.alt || product.name || 'Product Image',
         stockQuantity: product.stockQuantity || 0,
       };
     }).filter(Boolean);
