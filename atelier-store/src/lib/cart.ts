@@ -62,6 +62,7 @@ export function saveCart(cart: CartItem[]): void {
 
   try {
     localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+    window.dispatchEvent(new CustomEvent('cart-updated', { detail: { count: getItemCount() } }));
   } catch (e) {
     console.error('Failed to save cart to localStorage', e);
   }
