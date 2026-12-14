@@ -1,16 +1,13 @@
 "use client";
 
-import { useMemo } from "react";
-import { getItemCount } from "@/lib/cart";
+import { useCartCount } from "@/hooks/use-cart-count";
 import Link from "next/link";
 
 /**
  * Cart badge showing item count in the header.
- * Renders as a small circle with the total item count.
- * Links to the dedicated cart page.
  */
 export function CartBadge() {
-  const count = useMemo(() => getItemCount(), []);
+  const count = useCartCount();
 
   return (
     <span className="relative inline-block">
@@ -32,9 +29,11 @@ export function CartBadge() {
           <circle cx="20" cy="21" r="1" />
           <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
         </svg>
-        <span className="absolute -top-1 -right-1 w-5 h-5 bg-gold text-black text-xs font-medium rounded-full flex items-center justify-center">
-          {count > 0 ? count : ""}
-        </span>
+        {count > 0 && (
+          <span className="absolute -top-1 -right-1 w-5 h-5 bg-gold text-black text-xs font-semibold rounded-full flex items-center justify-center animate-in fade-in zoom-in-75 duration-150">
+            {count}
+          </span>
+        )}
       </Link>
     </span>
   );
