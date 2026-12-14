@@ -89,6 +89,34 @@ export const verification = pgTable("verification", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow(),
 });
 
+export const orders = pgTable("orders", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  status: text("status").notNull().default("pending"), // pending, succeeded, failed, cancelled
+  paymentIntentId: text("payment_intent_id"),
+  stripeCustomerId: text("stripe_customer_id"),
+  stripeSessionId: text("stripe_session_id"),
+  totalCents: integer("total_cents").notNull().default(0),
+  currency: text("currency").notNull().default("usd"),
+  shippingAddress: text("shipping_address"),
+  billingAddress: text("billing_address"),
+  metadata: text("metadata"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow(),
+});
+
+export const orderItems = pgTable("order_items", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  orderId: uuid("order_id").notNull().references(() => orders.id, { onDelete: "cascade" }),
+  productId: uuid("product_id").notNull().references(() => products.id, { onDelete: "cascade" }),
+  priceCents: integer("price_cents").notNull(),
+  quantity: integer("quantity").notNull().default(1),
+  size: text("size"),
+  name: text("name").notNull(),
+  imageUrl: text("image_url").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
+});
+
 // Types for use in the app
 export type Category = typeof categories.$inferSelect;
 export type NewCategory = typeof categories.$inferInsert;
