@@ -4,12 +4,13 @@ import {
   orders as ordersTable,
   products as productsTable,
   orderItems as orderItemsTable,
+  images as imagesTable,
 } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import Stripe from 'stripe';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: '2024-09-30',
+  apiVersion: '2026-11-18.endive',
 });
 
 export async function POST(request: Request) {
@@ -96,14 +97,13 @@ export async function POST(request: Request) {
     // 3. Create checkout session
     const session = await stripe.checkout.sessions.create({
       mode: 'payment' as const,
-      payment_method_types: ['card'],
       line_items: lineItems,
       success_url: `${request.headers.get('origin')}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${request.headers.get('origin')}/checkout/cancel`,
       metadata: {
         userId,
         totalCents: totalCents.toString(),
-        ...cartItems.reduce((acc, item, idx) => {
+        ...cartItems.reduce((acc: Record<string, string>, item: any, idx: number) => {
           acc[`item_${idx}_productId`] = item.productId;
           acc[`item_${idx}_quantity`] = item.quantity.toString();
           acc[`item_${idx}_size`] = item.size || '';
@@ -125,14 +125,14 @@ export async function POST(request: Request) {
         currency: 'usd',
         shippingAddress,
         billingAddress,
-        metadata: {
+        metadata: JSON.stringify({
           ...session.metadata,
-          cartItems: JSON.stringify(cartItems.map(c => ({
+          cartItems: cartItems.map((c: any) => ({
             productId: c.productId,
             quantity: c.quantity,
             size: c.size,
-          }))),
-        },
+          })),
+        }),
       })
       .returning();
 
@@ -141,12 +141,21 @@ export async function POST(request: Request) {
     // 5. Create order items
     for (const item of cartItems) {
       const products = await db
-        .select({ priceCents: productsTable.priceCents, name: productsTable.name, image: productsTable.image })
+        .select({ priceCents: productsTable.priceCents, name: productsTable.name })
         .from(productsTable)
         .where(eq(productsTable.id, item.productId))
         .limit(1);
 
       if (products.length > 0) {
+        // Get primary image for this product
+        const productImages = await db
+          .select({ url: imagesTable.url })
+          .from(imagesTable)
+          .where(eq(imagesTable.productId, item.productId))
+          .limit(1);
+
+        const imageUrl = productImages[0]?.url || item.imageUrl || '';
+
         await db.insert(orderItemsTable).values({
           id: crypto.randomUUID(),
           orderId: order.id,
@@ -155,7 +164,7 @@ export async function POST(request: Request) {
           quantity: item.quantity,
           size: item.size,
           name: products[0].name || `Product ${item.productId}`,
-          imageUrl: products[0].image || item.imageUrl || '',
+          imageUrl,
         });
       }
     }
