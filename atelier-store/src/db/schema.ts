@@ -101,6 +101,8 @@ export const orders = pgTable("orders", {
   shippingAddress: text("shipping_address"),
   billingAddress: text("billing_address"),
   metadata: text("metadata"),
+  paidAt: timestamp("paid_at", { withTimezone: true }),
+  failureMessage: text("failure_message"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow(),
 });
