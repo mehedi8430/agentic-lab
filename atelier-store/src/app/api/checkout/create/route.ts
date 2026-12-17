@@ -13,10 +13,18 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   apiVersion: '2026-11-18.endive',
 });
 
+interface CartItem {
+  productId: string;
+  name?: string;
+  quantity: number;
+  size?: string;
+  imageUrl?: string;
+}
+
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { cartItems, userId, shippingAddress, billingAddress } = body;
+    const { cartItems, userId, shippingAddress, billingAddress } = body as { cartItems: CartItem[]; userId: string; shippingAddress?: string; billingAddress?: string };
 
     if (!cartItems || cartItems.length === 0 || !userId) {
       return NextResponse.json(
@@ -103,7 +111,7 @@ export async function POST(request: Request) {
       metadata: {
         userId,
         totalCents: totalCents.toString(),
-        ...cartItems.reduce((acc: Record<string, string>, item: any, idx: number) => {
+        ...cartItems.reduce((acc: Record<string, string>, item: CartItem, idx: number) => {
           acc[`item_${idx}_productId`] = item.productId;
           acc[`item_${idx}_quantity`] = item.quantity.toString();
           acc[`item_${idx}_size`] = item.size || '';
@@ -127,7 +135,7 @@ export async function POST(request: Request) {
         billingAddress,
         metadata: JSON.stringify({
           ...session.metadata,
-          cartItems: cartItems.map((c: any) => ({
+          cartItems: cartItems.map((c: CartItem) => ({
             productId: c.productId,
             quantity: c.quantity,
             size: c.size,
@@ -174,10 +182,10 @@ export async function POST(request: Request) {
       url: session.url,
       orderId: order.id,
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error('Checkout creation error:', error);
     return NextResponse.json(
-      { error: error.message || 'Failed to create checkout session' },
+      { error: error instanceof Error ? error.message : 'Failed to create checkout session' },
       { status: 500 }
     );
   }
