@@ -266,14 +266,26 @@ export function CartSummary({ onClose }: { onClose: () => void }) {
           Complimentary shipping & taxes calculated at checkout.
         </p>
         <div className="space-y-3">
-          <button
-            type="button"
-            className="btn btn--primary btn--lg btn--full uppercase tracking-widest text-xs font-semibold py-4"
-            onClick={() => alert("Checkout functionality coming soon!")}
-            disabled={!hasCheckoutableItems}
-          >
-            Proceed to Checkout
-          </button>
+          <nav>
+            <form
+              action="/checkout"
+              method="get"
+              className="relative inline-block"
+            >
+              <button
+                type="submit"
+                className="btn btn--primary btn--lg btn--full uppercase tracking-widest text-xs font-semibold py-4"
+                disabled={!hasCheckoutableItems}
+              >
+                Proceed to Checkout
+              </button>
+              <input
+                type="hidden"
+                name="fromCart"
+                value="true"
+              />
+            </form>
+          </nav>
           <button
             type="button"
             onClick={onClose}
