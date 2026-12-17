@@ -9,7 +9,7 @@ import { eq, or } from 'drizzle-orm';
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { productId, _size, quantity } = body;
+    const { productId, size: _size, quantity } = body;
 
     if (!productId || quantity === undefined) {
       return NextResponse.json(
