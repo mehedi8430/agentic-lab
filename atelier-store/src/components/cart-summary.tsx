@@ -198,7 +198,7 @@ export function CartSummary({ onClose }: { onClose: () => void }) {
                     <h3 className="heading-3 text-base text-black uppercase tracking-wider truncate mr-2 font-medium">
                       {item.name}
                     </h3>
-                    <span className="font-heading text-lg font-medium text-black shrink-0">
+                    <span className="font-mono font-lg font-medium text-black shrink-0">
                       {formatPriceDollars(lineTotal)}
                     </span>
                   </div>
@@ -209,7 +209,7 @@ export function CartSummary({ onClose }: { onClose: () => void }) {
                   )}
                   {item.quantity > 1 && (
                     <p className="body-xs text-taupe">
-                      {formatPriceDollars(item.price)} each
+                      <span className="font-mono">{formatPriceDollars(item.price)}</span> each
                     </p>
                   )}
                 </div>
@@ -260,7 +260,7 @@ export function CartSummary({ onClose }: { onClose: () => void }) {
       <div className="p-6 md:p-8 bg-cream-dark border-t border-sand">
         <div className="flex justify-between items-center mb-4">
           <span className="overline tracking-widest text-xs uppercase text-taupe font-semibold">Subtotal ({totalQuantity} items)</span>
-          <span className="font-heading text-2xl font-normal text-black">{formatPriceDollars(subtotal)}</span>
+          <span className="font-mono text-2xl font-normal text-black">{formatPriceDollars(subtotal)}</span>
         </div>
         <p className="body-xs text-taupe mb-6 italic text-center">
           Complimentary shipping & taxes calculated at checkout.

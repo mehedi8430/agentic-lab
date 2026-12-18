@@ -6,7 +6,7 @@ import {
   orderItems as orderItemsTable,
   images as imagesTable,
 } from '@/db/schema';
-import { eq } from 'drizzle-orm';
+import { eq, or, inArray } from 'drizzle-orm';
 import Stripe from 'stripe';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
@@ -19,6 +19,36 @@ interface CartItem {
   quantity: number;
   size?: string;
   imageUrl?: string;
+}
+
+const isUuid = (id: string) =>
+  id.length === 36 &&
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+
+async function findProductByIdOrSlug(productId: string) {
+  if (isUuid(productId)) {
+    return db
+      .select({
+        id: productsTable.id,
+        slug: productsTable.slug,
+        name: productsTable.name,
+        priceCents: productsTable.priceCents,
+      })
+      .from(productsTable)
+      .where(eq(productsTable.id, productId))
+      .limit(1);
+  } else {
+    return db
+      .select({
+        id: productsTable.id,
+        slug: productsTable.slug,
+        name: productsTable.name,
+        priceCents: productsTable.priceCents,
+      })
+      .from(productsTable)
+      .where(eq(productsTable.slug, productId))
+      .limit(1);
+  }
 }
 
 export async function POST(request: Request) {
@@ -34,8 +64,9 @@ export async function POST(request: Request) {
     }
 
     // 1. Revalidate stock for all cart items server-side
+    const baseUrl = request.headers.get('origin') || process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
     for (const item of cartItems) {
-      const stockValid = await fetch('/api/cart/validate-stock', {
+      const stockValid = await fetch(`${baseUrl}/api/cart/validate-stock`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -66,21 +97,50 @@ export async function POST(request: Request) {
     let totalCents = 0;
     const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = [];
 
-    for (const item of cartItems) {
-      const products = await db
-        .select({ priceCents: productsTable.priceCents })
-        .from(productsTable)
-        .where(eq(productsTable.id, item.productId))
-        .limit(1);
+    // Pre-fetch all products to avoid N+1 queries
+    const uuids = cartItems.filter((i) => isUuid(i.productId)).map((i) => i.productId);
+    const slugs = cartItems.filter((i) => !isUuid(i.productId)).map((i) => i.productId);
 
-      if (products.length === 0) {
+    const conditions = [];
+    if (slugs.length > 0) {
+      conditions.push(inArray(productsTable.slug, slugs));
+    }
+    if (uuids.length > 0) {
+      conditions.push(inArray(productsTable.id, uuids));
+    }
+
+    const whereClause = conditions.length > 1 ? or(...conditions) : conditions[0];
+
+    const matchedProducts = whereClause
+      ? await db
+          .select({
+            id: productsTable.id,
+            slug: productsTable.slug,
+            name: productsTable.name,
+            priceCents: productsTable.priceCents,
+          })
+          .from(productsTable)
+          .where(whereClause)
+      : [];
+
+    // Create a map for quick lookup
+    const productMap = new Map<string, { id: string; slug: string; name: string; priceCents: number }>();
+    for (const p of matchedProducts) {
+      productMap.set(p.id, p);
+      productMap.set(p.slug, p);
+    }
+
+    for (const item of cartItems) {
+      const product = productMap.get(item.productId);
+
+      if (!product) {
         return NextResponse.json(
           { error: `Product ${item.productId} not found` },
           { status: 404 }
         );
       }
 
-      const priceCents = products[0].priceCents;
+      const priceCents = product.priceCents;
       const quantity = item.quantity;
 
       totalCents += priceCents * quantity;
@@ -89,11 +149,11 @@ export async function POST(request: Request) {
         price_data: {
           currency: 'usd',
           product_data: {
-            name: item.name || `Product ${item.productId}`,
+            name: item.name || product.name,
             images: item.imageUrl ? [item.imageUrl] : undefined,
             metadata: {
-              productId: item.productId,
-              sku: item.productId,
+              productId: product.id,
+              sku: product.id,
             },
           },
           unit_amount: priceCents,
@@ -148,18 +208,14 @@ export async function POST(request: Request) {
 
     // 5. Create order items
     for (const item of cartItems) {
-      const products = await db
-        .select({ priceCents: productsTable.priceCents, name: productsTable.name })
-        .from(productsTable)
-        .where(eq(productsTable.id, item.productId))
-        .limit(1);
+      const product = productMap.get(item.productId);
 
-      if (products.length > 0) {
+      if (product) {
         // Get primary image for this product
         const productImages = await db
           .select({ url: imagesTable.url })
           .from(imagesTable)
-          .where(eq(imagesTable.productId, item.productId))
+          .where(eq(imagesTable.productId, product.id))
           .limit(1);
 
         const imageUrl = productImages[0]?.url || item.imageUrl || '';
@@ -167,11 +223,11 @@ export async function POST(request: Request) {
         await db.insert(orderItemsTable).values({
           id: crypto.randomUUID(),
           orderId: order.id,
-          productId: item.productId,
-          priceCents: products[0].priceCents,
+          productId: product.id,
+          priceCents: product.priceCents,
           quantity: item.quantity,
           size: item.size,
-          name: products[0].name || `Product ${item.productId}`,
+          name: product.name || `Product ${item.productId}`,
           imageUrl,
         });
       }

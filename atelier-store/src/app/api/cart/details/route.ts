@@ -100,7 +100,16 @@ export async function POST(request: Request) {
       };
     }).filter(Boolean);
 
-    return NextResponse.json({ items: enrichedItems });
+        const subtotal = enrichedItems.reduce(
+      (sum, item) => sum + item!.price * item!.quantity,
+      0
+    );
+    const totalQuantity = enrichedItems.reduce(
+      (sum, item) => sum + item!.quantity,
+      0
+    );
+
+    return NextResponse.json({ items: enrichedItems, subtotal, totalQuantity });
   } catch (error) {
     console.error('Cart details error:', error);
     return NextResponse.json(

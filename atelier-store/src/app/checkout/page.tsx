@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { formatPriceDollars } from "@/lib/catalog-shared";
+import { useSession } from "@/lib/auth-client";
 
 interface CartItem {
   productId: string;
@@ -19,6 +20,8 @@ interface CartData {
 }
 
 export default function CheckoutPage() {
+  const { data: session } = useSession();
+  const userId = session?.user?.id;
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [items, setItems] = useState<CartItem[]>([]);
@@ -59,7 +62,7 @@ export default function CheckoutPage() {
       const response = await fetch("/api/checkout/create", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ cartItems: items }),
+        body: JSON.stringify({ cartItems: items, userId }),
       });
 
       if (!response.ok) {
@@ -142,7 +145,7 @@ export default function CheckoutPage() {
                         <span className="text-taupe text-sm">
                           {item.name || `Product ${item.productId}`}
                         </span>
-                        <span className="font-heading text-lg font-medium text-black">
+                        <span className="font-mono text-lg font-medium text-black">
                           {formatPriceDollars(item.price * item.quantity)}
                         </span>
                       </div>
@@ -155,11 +158,11 @@ export default function CheckoutPage() {
                   <div className="p-4 bg-white rounded-lg border border-sand">
                     <div className="flex justify-between mb-2">
                       <span className="overline tracking-widest text-xs uppercase text-taupe font-semibold">Subtotal</span>
-                      <span className="font-heading text-2xl font-normal text-black">{formatPriceDollars(cartData.subtotal || 0)}</span>
+                      <span className="font-mono text-2xl font-normal text-black">{formatPriceDollars(cartData.subtotal || 0)}</span>
                     </div>
                     <div className="flex justify-between mb-2">
                       <span className="text-taupe text-xs uppercase tracking-wider">Items</span>
-                      <span className="font-medium text-black">{cartData.totalQuantity || 0} items</span>
+                      <span className="font-mono font-medium text-black">{cartData.totalQuantity || 0}</span> items
                     </div>
                     <div className="flex justify-between border-t border-sand pt-4 mb-2">
                       <span className="text-taupe text-xs uppercase tracking-wider">Shipping</span>
@@ -167,7 +170,7 @@ export default function CheckoutPage() {
                     </div>
                     <div className="flex justify-between font-bold">
                       <span>Total</span>
-                      <span>{formatPriceDollars(cartData.subtotal || 0)}</span>
+                      <span className="font-mono font-bold">{formatPriceDollars(cartData.subtotal || 0)}</span>
                     </div>
                   </div>
                 </div>
