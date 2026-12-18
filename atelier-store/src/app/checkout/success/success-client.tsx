@@ -30,7 +30,7 @@ interface Order {
 export default function CheckoutSuccessClient() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const sessionId = searchParams.get("sessionId");
+  const sessionId = searchParams.get("session_id") ?? searchParams.get("sessionId");
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);

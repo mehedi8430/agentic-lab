@@ -163,12 +163,14 @@ export async function POST(request: Request) {
     }
 
     // 3. Create checkout session
+    const orderId = crypto.randomUUID();
     const session = await stripe.checkout.sessions.create({
       mode: 'payment' as const,
       line_items: lineItems,
       success_url: `${request.headers.get('origin')}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${request.headers.get('origin')}/checkout/cancel`,
       metadata: {
+        orderId,
         userId,
         totalCents: totalCents.toString(),
         ...cartItems.reduce((acc: Record<string, string>, item: CartItem, idx: number) => {
@@ -178,13 +180,16 @@ export async function POST(request: Request) {
           return acc;
         }, {} as Record<string, string>),
       },
+      payment_intent_data: {
+        metadata: { orderId, userId },
+      },
     });
 
     // 4. Create order record in database BEFORE redirecting to Stripe
     const orderResult = await db
       .insert(ordersTable)
       .values({
-        id: session.id,
+        id: orderId,
         userId,
         status: 'pending',
         stripeCustomerId: session.customer as string | null,
@@ -239,6 +244,14 @@ export async function POST(request: Request) {
       orderId: order.id,
     });
   } catch (error) {
+    if (error instanceof Stripe.errors.StripeAuthenticationError) {
+      console.error('Stripe authentication failed while creating checkout session.');
+      return NextResponse.json(
+        { error: 'Checkout is temporarily unavailable because payment configuration needs attention.' },
+        { status: 503 }
+      );
+    }
+
     console.error('Checkout creation error:', error);
     return NextResponse.json(
       { error: error instanceof Error ? error.message : 'Failed to create checkout session' },

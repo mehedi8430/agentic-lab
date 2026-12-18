@@ -10,10 +10,11 @@ export async function GET(
   try {
     const { id } = await params;
 
+    // Look up order by stripeSessionId since success page passes Stripe session ID
     const order = await db
       .select()
       .from(ordersTable)
-      .where(eq(ordersTable.id, id))
+      .where(eq(ordersTable.stripeSessionId, id))
       .limit(1);
 
     if (order.length === 0) {
@@ -26,7 +27,7 @@ export async function GET(
     const items = await db
       .select()
       .from(orderItemsTable)
-      .where(eq(orderItemsTable.orderId, id));
+      .where(eq(orderItemsTable.orderId, order[0].id));
 
     return NextResponse.json({
       order: {

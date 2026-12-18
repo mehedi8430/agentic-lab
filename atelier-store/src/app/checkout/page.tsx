@@ -67,7 +67,7 @@ export default function CheckoutPage() {
 
       if (!response.ok) {
         const err = await response.json();
-        throw new Error(err.message || "Failed to create checkout session");
+        throw new Error(err.error || err.message || "Failed to create checkout session");
       }
 
       const data = await response.json();

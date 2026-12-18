@@ -100,7 +100,7 @@ export async function POST(request: NextRequest) {
         const userId = session.metadata?.userId;
         const orderId = session.metadata?.orderId;
 
-        if (!orderId || !userId) {
+        if (!userId) {
           return NextResponse.json(
             { error: 'Missing metadata in checkout session' },
             { status: 400 }
@@ -108,23 +108,27 @@ export async function POST(request: NextRequest) {
         }
 
         // Update order status to succeeded - idempotent: check current status first
-        const existingOrder = await db
+        const existingOrders = await db
           .select()
           .from(ordersTable)
-          .where(eq(ordersTable.id, orderId));
+          .where(
+            orderId
+              ? eq(ordersTable.id, orderId)
+              : eq(ordersTable.stripeSessionId, session.id)
+          );
 
-        if (existingOrder.length > 0 && existingOrder[0].status !== 'succeeded') {
+        if (existingOrders.length > 0 && existingOrders[0].status !== 'succeeded') {
           await db
             .update(ordersTable)
             .set({
               status: 'succeeded',
               paidAt: new Date(),
             })
-            .where(eq(ordersTable.id, orderId));
-        } else if (existingOrder.length === 0) {
+            .where(eq(ordersTable.id, existingOrders[0].id));
+        } else if (existingOrders.length === 0) {
           // Order might not exist yet if webhook arrives before order creation
           // This can happen due to race conditions; log and continue
-          console.log(`Order ${orderId} not found when processing checkout.session.completed`);
+          console.log(`Order for Stripe session ${session.id} not found when processing checkout.session.completed`);
         }
         // If already succeeded, do nothing (idempotent)
 
@@ -164,22 +168,24 @@ export async function POST(request: NextRequest) {
 
         // Mark order as cancelled - idempotent
         const orderId = session.metadata?.orderId;
-        if (orderId) {
-          const existingOrder = await db
-            .select()
-            .from(ordersTable)
-            .where(eq(ordersTable.id, orderId));
+        const existingOrders = await db
+          .select()
+          .from(ordersTable)
+          .where(
+            orderId
+              ? eq(ordersTable.id, orderId)
+              : eq(ordersTable.stripeSessionId, session.id)
+          );
 
-          if (existingOrder.length > 0 && existingOrder[0].status !== 'cancelled') {
-            await db
-              .update(ordersTable)
-              .set({
-                status: 'cancelled',
-              })
-              .where(eq(ordersTable.id, orderId));
-          }
-          // If already cancelled, do nothing (idempotent)
+        if (existingOrders.length > 0 && existingOrders[0].status !== 'cancelled') {
+          await db
+            .update(ordersTable)
+            .set({
+              status: 'cancelled',
+            })
+            .where(eq(ordersTable.id, existingOrders[0].id));
         }
+        // If already cancelled, do nothing (idempotent)
         break;
       }
 
