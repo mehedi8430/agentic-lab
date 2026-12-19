@@ -14,6 +14,19 @@ const nextConfig: NextConfig = {
         port: "",
         pathname: "/**",
       },
+      // Local uploads for admin image management
+      {
+        protocol: "http",
+        hostname: "localhost",
+        port: "3000",
+        pathname: "/uploads/**",
+      },
+      {
+        protocol: "http",
+        hostname: "localhost",
+        port: "3002",
+        pathname: "/uploads/**",
+      },
     ],
   },
   turbopack: {
