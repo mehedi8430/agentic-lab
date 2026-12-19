@@ -3,14 +3,14 @@
 import { useState, useEffect, FormEvent } from 'react';
 import { ImageUpload, type UploadedImage } from './image-upload';
 
-interface Category {
+export interface Category {
   id: string;
   slug: string;
   label: string;
   shortLabel: string;
 }
 
-interface ProductFormData {
+export interface ProductFormData {
   name: string;
   slug: string;
   categoryId: string;

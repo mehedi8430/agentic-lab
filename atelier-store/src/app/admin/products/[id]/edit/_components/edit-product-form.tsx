@@ -1,23 +1,23 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { ProductForm, type Category } from '@/components/admin/product-form';
+import { ProductForm, type Category, type ProductFormData } from '@/components/admin/product-form';
+import { type UploadedImage } from '@/components/admin/image-upload';
 
 interface EditProductFormProps {
   categories: Category[];
-  initialData: any;
+  initialData: ProductFormData & { id: string };
 }
 
 export function EditProductForm({ categories, initialData }: EditProductFormProps) {
-  const handleSubmit = async (formData: any) => {
+  const handleSubmit = async (formData: ProductFormData) => {
     const formDataToSend = new FormData();
     Object.entries(formData).forEach(([key, value]) => {
       if (key === 'images') {
-        (value as any[]).forEach((img, i) => {
+        (value as UploadedImage[]).forEach((img, i) => {
           formDataToSend.append(`imageUrls`, img.url);
           formDataToSend.append(`imageAlts`, img.alt);
-          formDataToSend.append(`imageSortOrders`, img.sortOrder.toString());
-          formDataToSend.append(`imageIsPrimary`, img.isPrimary.toString());
+          formDataToSend.append(`imageSortOrders`, (img.sortOrder ?? i).toString());
+          formDataToSend.append(`imageIsPrimary`, (img.isPrimary ?? false).toString());
           if (img.id) {
             formDataToSend.append(`imageIds`, img.id);
           }
