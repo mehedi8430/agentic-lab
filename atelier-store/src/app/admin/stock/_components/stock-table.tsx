@@ -2,8 +2,20 @@
 
 import { useState, useEffect } from 'react';
 
+const LOW_STOCK_THRESHOLD = 10;
+
+interface ApiStockItem {
+  productId: string;
+  productSlug: string;
+  productName: string;
+  category: { id: string; slug: string; label: string } | null;
+  quantity: number;
+  status: 'in' | 'low' | 'out';
+  priceCents: number;
+  primaryImage: { url: string; alt: string } | null;
+}
+
 interface StockItem {
-  id: string;
   productId: string;
   productName: string;
   slug: string;
@@ -16,7 +28,7 @@ interface StockItem {
 
 interface StockFilters {
   search: string;
-  status: 'all' | 'in-stock' | 'low-stock' | 'out-of-stock';
+  status: 'all' | 'in' | 'low' | 'out';
 }
 
 export function StockTable() {
@@ -34,11 +46,22 @@ export function StockTable() {
     try {
       const params = new URLSearchParams();
       if (filters.search) params.set('search', filters.search);
-      if (filters.status !== 'all') params.set('status', filters.status);
+      if (filters.status !== 'all') params.set('stockStatus', filters.status);
       const response = await fetch(`/api/admin/stock?${params.toString()}`);
-      const data = await response.json();
+      const data: { stockItems?: ApiStockItem[]; error?: string } = await response.json();
       if (!response.ok) throw new Error(data.error || 'Failed to fetch stock');
-      setStockItems(data.stock);
+      setStockItems(
+        (data.stockItems ?? []).map(item => ({
+          productId: item.productId,
+          productName: item.productName,
+          slug: item.productSlug,
+          quantity: item.quantity,
+          lowStockThreshold: LOW_STOCK_THRESHOLD,
+          category: item.category?.label ?? '—',
+          isLowStock: item.status === 'low',
+          isOutOfStock: item.status === 'out',
+        }))
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to fetch stock');
     } finally {
@@ -51,18 +74,18 @@ export function StockTable() {
   }, [filters]);
 
   const handleStartEdit = (item: StockItem) => {
-    setEditingId(item.id);
+    setEditingId(item.productId);
     setEditQuantity(item.quantity);
   };
 
   const handleSaveQuantity = async (item: StockItem) => {
     if (editQuantity < 0) return;
-    setSaving(item.id);
+    setSaving(item.productId);
     try {
       const response = await fetch('/api/admin/stock', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ productId: item.productId, quantity: editQuantity }),
+        body: JSON.stringify({ updates: [{ productId: item.productId, quantity: editQuantity }] }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Failed to update stock');
@@ -90,7 +113,7 @@ export function StockTable() {
       const response = await fetch('/api/admin/stock', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ bulk: updates }),
+        body: JSON.stringify({ updates }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Failed to bulk update stock');
@@ -102,11 +125,11 @@ export function StockTable() {
 
   if (loading) {
     return (
-      <div className="bg-white p-6 rounded-xl border border-neutral-200">
+      <div className="bg-white p-6 rounded-xl border border-sand">
         <div className="animate-pulse space-y-4">
-          <div className="h-8 bg-neutral-200 rounded w-1/4"></div>
-          <div className="h-4 bg-neutral-200 rounded w-full"></div>
-          <div className="h-4 bg-neutral-200 rounded w-3/4"></div>
+          <div className="h-8 bg-cream-dark rounded w-1/4"></div>
+          <div className="h-4 bg-cream-dark rounded w-full"></div>
+          <div className="h-4 bg-cream-dark rounded w-3/4"></div>
         </div>
       </div>
     );
@@ -114,9 +137,9 @@ export function StockTable() {
 
   if (error) {
     return (
-      <div className="bg-white p-6 rounded-xl border border-neutral-200">
-        <div className="text-red-500" role="alert">Error: {error}</div>
-        <button onClick={fetchStock} className="mt-4 px-4 py-2 bg-neutral-900 text-white rounded-lg hover:bg-neutral-800 transition-colors">Retry</button>
+      <div className="bg-white p-6 rounded-xl border border-sand">
+        <div className="text-error" role="alert">Error: {error}</div>
+        <button onClick={fetchStock} className="mt-4 px-4 py-2 bg-gold text-neutral-950 rounded-lg font-medium hover:bg-gold-dark transition-colors">Retry</button>
       </div>
     );
   }
@@ -126,9 +149,9 @@ export function StockTable() {
   const outOfStockCount = stockItems.filter(i => i.isOutOfStock).length;
 
   return (
-    <div className="bg-white border border-neutral-200 rounded-xl overflow-hidden">
+    <div className="bg-white border border-sand rounded-xl overflow-hidden">
       {/* Filters */}
-      <div className="p-4 border-b border-neutral-200 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
+      <div className="p-4 border-b border-sand flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
         <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
           <div className="relative w-full sm:w-64">
             <input
@@ -136,19 +159,19 @@ export function StockTable() {
               placeholder="Search products..."
               value={filters.search}
               onChange={e => setFilters(prev => ({ ...prev, search: e.target.value }))}
-              className="w-full px-4 py-2 pl-10 border border-neutral-300 rounded-lg text-sm focus:border-gold focus:ring-gold focus:outline-none focus:ring-1"
+              className="w-full px-4 py-2 pl-10 border border-sand rounded-lg bg-white text-sm text-black placeholder:text-taupe hover:border-stone focus:border-gold focus:ring-gold focus:outline-none focus:ring-1 transition-colors"
             />
             <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-taupe" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
           </div>
           <select
             value={filters.status}
             onChange={e => setFilters(prev => ({ ...prev, status: e.target.value as StockFilters['status'] }))}
-            className="px-4 py-2 border border-neutral-300 rounded-lg text-sm focus:border-gold focus:ring-gold focus:outline-none focus:ring-1 w-full sm:w-48"
+            className="px-4 py-2 border border-sand rounded-lg bg-white text-sm text-black hover:border-stone focus:border-gold focus:ring-gold focus:outline-none focus:ring-1 transition-colors w-full sm:w-48"
           >
             <option value="all">All Stock</option>
-            <option value="in-stock">In Stock</option>
-            <option value="low-stock">Low Stock</option>
-            <option value="out-of-stock">Out of Stock</option>
+            <option value="in">In Stock</option>
+            <option value="low">Low Stock</option>
+            <option value="out">Out of Stock</option>
           </select>
         </div>
         <div className="flex items-center gap-4 text-sm text-taupe">
@@ -166,11 +189,11 @@ export function StockTable() {
 
       {/* Bulk Actions */}
       {(lowStockCount > 0 || outOfStockCount > 0) && (
-        <div className="p-4 border-b border-neutral-200 bg-amber-50">
+        <div className="p-4 border-b border-sand bg-gold/10">
           <button
             onClick={handleBulkUpdate}
             disabled={saving !== null}
-            className="px-4 py-2 bg-amber-600 text-white rounded-lg text-sm font-medium hover:bg-amber-700 disabled:opacity-50 transition-colors"
+            className="px-4 py-2 bg-gold text-neutral-950 rounded-lg text-sm font-medium shadow-sm hover:bg-gold-dark hover:shadow-md disabled:opacity-50 transition-all"
           >
             Restock Low/Out Items (+10 min)
           </button>
@@ -180,7 +203,7 @@ export function StockTable() {
       {/* Table */}
       <div className="overflow-x-auto">
         <table className="w-full" role="grid">
-          <thead className="bg-neutral-50">
+          <thead className="bg-cream border-b border-sand">
             <tr>
               <th className="px-4 py-3 text-left text-xs font-medium text-taupe uppercase tracking-wider">Product</th>
               <th className="px-4 py-3 text-left text-xs font-medium text-taupe uppercase tracking-wider">Category</th>
@@ -191,26 +214,26 @@ export function StockTable() {
               <th className="px-4 py-3 text-right text-xs font-medium text-taupe uppercase tracking-wider">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-neutral-200">
+          <tbody className="divide-y divide-sand">
             {filteredItems.length === 0 ? (
               <tr>
                 <td colSpan={7} className="px-4 py-12 text-center text-taupe">No products found</td>
               </tr>
             ) : (
               filteredItems.map(item => (
-                <tr key={item.id} className="hover:bg-neutral-50">
+                <tr key={item.productId} className="transition-colors hover:bg-gold/10">
                   <td className="px-4 py-4">
                     <div className="font-medium text-black">{item.productName}</div>
                   </td>
-                  <td className="px-4 py-4 text-sm text-neutral-600">{item.category}</td>
-                  <td className="px-4 py-4 text-sm font-mono text-neutral-600">{item.slug}</td>
+                  <td className="px-4 py-4 text-sm text-charcoal">{item.category}</td>
+                  <td className="px-4 py-4 text-sm font-mono text-charcoal">{item.slug}</td>
                   <td className="px-4 py-4 text-center">
-                    {editingId === item.id ? (
+                    {editingId === item.productId ? (
                       <input
                         type="number"
                         value={editQuantity}
                         onChange={e => setEditQuantity(Math.max(0, parseInt(e.target.value) || 0))}
-                        className="w-20 px-2 py-1 border border-neutral-300 rounded text-sm text-center focus:border-gold focus:ring-gold focus:outline-none focus:ring-1"
+                        className="w-20 px-2 py-1 border border-sand rounded bg-white text-black text-sm text-center hover:border-stone focus:border-gold focus:ring-gold focus:outline-none focus:ring-1 transition-colors"
                         min="0"
                         onKeyDown={e => e.key === 'Enter' && handleSaveQuantity(item)}
                         onBlur={() => handleSaveQuantity(item)}
@@ -220,7 +243,7 @@ export function StockTable() {
                       <span className="font-mono font-medium text-lg">{item.quantity}</span>
                     )}
                   </td>
-                  <td className="px-4 py-4 text-center text-sm text-neutral-600 font-mono">{item.lowStockThreshold}</td>
+                  <td className="px-4 py-4 text-center text-sm text-charcoal font-mono">{item.lowStockThreshold}</td>
                   <td className="px-4 py-4">
                     <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
                       item.isOutOfStock ? 'bg-red-100 text-red-700' :
@@ -232,13 +255,13 @@ export function StockTable() {
                   </td>
                   <td className="px-4 py-4 text-right">
                     <div className="flex items-center justify-end gap-2">
-                      {editingId === item.id ? (
+                      {editingId === item.productId ? (
                         <>
-                          <button onClick={() => handleSaveQuantity(item)} disabled={saving === item.id} className="px-3 py-1.5 text-sm font-medium text-green-600 hover:text-green-700 hover:bg-green-50 rounded-lg transition-colors disabled:opacity-50">Save</button>
-                          <button onClick={handleCancelEdit} className="px-3 py-1.5 text-sm font-medium text-taupe hover:text-black hover:bg-neutral-100 rounded-lg transition-colors">Cancel</button>
+                          <button onClick={() => handleSaveQuantity(item)} disabled={saving === item.productId} className="px-3 py-1.5 text-sm font-medium text-gold-dark hover:text-gold-dark hover:bg-gold/15 rounded-lg transition-colors disabled:opacity-50">Save</button>
+                          <button onClick={handleCancelEdit} className="px-3 py-1.5 text-sm font-medium text-taupe hover:text-black hover:bg-cream-dark rounded-lg transition-colors">Cancel</button>
                         </>
                       ) : (
-                        <button onClick={() => handleStartEdit(item)} className="px-3 py-1.5 text-sm font-medium text-gold hover:text-gold/80 hover:bg-gold/10 rounded-lg transition-colors">Edit</button>
+                        <button onClick={() => handleStartEdit(item)} className="px-3 py-1.5 text-sm font-medium text-gold-dark hover:text-gold-dark hover:bg-gold/15 rounded-lg transition-colors">Edit</button>
                       )}
                     </div>
                   </td>
@@ -250,7 +273,7 @@ export function StockTable() {
       </div>
 
       {filteredItems.length > 0 && (
-        <div className="p-4 border-t border-neutral-200 text-sm text-taupe text-center">
+        <div className="p-4 border-t border-sand text-sm text-taupe text-center">
           Showing {filteredItems.length} of {stockItems.length} products
         </div>
       )}

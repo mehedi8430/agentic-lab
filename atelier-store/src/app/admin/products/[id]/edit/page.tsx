@@ -82,17 +82,17 @@ export default async function EditProductPage({ params }: PageProps) {
           href={`/product/${product.slug}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="px-4 py-2.5 border border-neutral-300 text-neutral-700 rounded-lg font-medium hover:bg-neutral-50 transition-colors"
+          className="px-4 py-2.5 border border-sand text-charcoal rounded-lg font-medium hover:bg-cream hover:border-stone transition-colors"
         >
           View on Site
         </a>
       </header>
       <Suspense fallback={
-        <div className="bg-white p-6 rounded-xl border border-neutral-200">
+        <div className="bg-white p-6 rounded-xl border border-sand">
           <div className="animate-pulse space-y-4">
-            <div className="h-8 bg-neutral-200 rounded w-1/4"></div>
-            <div className="h-4 bg-neutral-200 rounded w-full"></div>
-            <div className="h-4 bg-neutral-200 rounded w-3/4"></div>
+            <div className="h-8 bg-cream-dark rounded w-1/4"></div>
+            <div className="h-4 bg-cream-dark rounded w-full"></div>
+            <div className="h-4 bg-cream-dark rounded w-3/4"></div>
           </div>
         </div>
       }>

@@ -133,11 +133,11 @@ export function CategoriesTable() {
 
   if (loading) {
     return (
-      <div className="bg-white p-6 rounded-xl border border-neutral-200">
+      <div className="bg-white p-6 rounded-xl border border-sand">
         <div className="animate-pulse space-y-4">
-          <div className="h-8 bg-neutral-200 rounded w-1/4"></div>
-          <div className="h-4 bg-neutral-200 rounded w-full"></div>
-          <div className="h-4 bg-neutral-200 rounded w-3/4"></div>
+          <div className="h-8 bg-cream-dark rounded w-1/4"></div>
+          <div className="h-4 bg-cream-dark rounded w-full"></div>
+          <div className="h-4 bg-cream-dark rounded w-3/4"></div>
         </div>
       </div>
     );
@@ -145,19 +145,19 @@ export function CategoriesTable() {
 
   if (error) {
     return (
-      <div className="bg-white p-6 rounded-xl border border-neutral-200">
-        <div className="text-red-500" role="alert">Error: {error}</div>
-        <button onClick={fetchCategories} className="mt-4 px-4 py-2 bg-neutral-900 text-white rounded-lg hover:bg-neutral-800 transition-colors">Retry</button>
+      <div className="bg-white p-6 rounded-xl border border-sand">
+        <div className="text-error" role="alert">Error: {error}</div>
+        <button onClick={fetchCategories} className="mt-4 px-4 py-2 bg-gold text-neutral-950 rounded-lg font-medium hover:bg-gold-dark transition-colors">Retry</button>
       </div>
     );
   }
 
   return (
     <>
-      <div className="bg-white border border-neutral-200 rounded-xl overflow-hidden">
+      <div className="bg-white border border-sand rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full" role="grid">
-            <thead className="bg-neutral-50">
+            <thead className="bg-cream border-b border-sand">
               <tr>
                 <th className="px-4 py-3 text-left text-xs font-medium text-taupe uppercase tracking-wider">Label</th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-taupe uppercase tracking-wider">Short Label</th>
@@ -168,18 +168,18 @@ export function CategoriesTable() {
                 <th className="px-4 py-3 text-right text-xs font-medium text-taupe uppercase tracking-wider">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-neutral-200">
+            <tbody className="divide-y divide-sand">
               {categories.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="px-4 py-12 text-center text-taupe">No categories found</td>
                 </tr>
               ) : (
                 categories.map(category => (
-                  <tr key={category.id} className="hover:bg-neutral-50">
+                  <tr key={category.id} className="transition-colors hover:bg-gold/10">
                     <td className="px-4 py-4 font-medium text-black">{category.label}</td>
-                    <td className="px-4 py-4 text-sm text-neutral-600">{category.shortLabel}</td>
-                    <td className="px-4 py-4 text-sm font-mono text-neutral-600">{category.slug}</td>
-                    <td className="px-4 py-4 text-sm font-mono text-neutral-600">{category.href}</td>
+                    <td className="px-4 py-4 text-sm text-charcoal">{category.shortLabel}</td>
+                    <td className="px-4 py-4 text-sm font-mono text-charcoal">{category.slug}</td>
+                    <td className="px-4 py-4 text-sm font-mono text-charcoal">{category.href}</td>
                     <td className="px-4 py-4">
                       <input
                         type="number"
@@ -192,13 +192,13 @@ export function CategoriesTable() {
                             body: JSON.stringify({ ...category, sortOrder: newOrder }),
                           }).then(() => fetchCategories());
                         }}
-                        className="w-20 px-2 py-1 border border-neutral-300 rounded text-sm focus:border-gold focus:ring-gold focus:outline-none focus:ring-1"
+                        className="w-20 px-2 py-1 border border-sand rounded text-sm focus:border-gold focus:ring-gold focus:outline-none focus:ring-1"
                         min="0"
                       />
                     </td>
                     <td className="px-4 py-4">
                       <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                        category.productCount === 0 ? 'bg-neutral-100 text-neutral-600' :
+                        category.productCount === 0 ? 'bg-cream-dark text-charcoal' :
                         'bg-green-100 text-green-700'
                       }`}>
                         {category.productCount}
@@ -208,13 +208,13 @@ export function CategoriesTable() {
                       <div className="flex items-center justify-end gap-2">
                         <button
                           onClick={() => handleEdit(category)}
-                          className="px-3 py-1.5 text-sm font-medium text-gold hover:text-gold/80 hover:bg-gold/10 rounded-lg transition-colors"
+                          className="px-3 py-1.5 text-sm font-medium text-gold-dark hover:text-gold-dark hover:bg-gold/15 rounded-lg transition-colors"
                         >
                           Edit
                         </button>
                         <button
                           onClick={() => handleDelete(category.id, category.label)}
-                          className="px-3 py-1.5 text-sm font-medium text-red-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                          className="px-3 py-1.5 text-sm font-medium text-error hover:text-error hover:bg-error/10 rounded-lg transition-colors"
                           disabled={category.productCount > 0}
                         >
                           Delete
@@ -231,9 +231,9 @@ export function CategoriesTable() {
 
       {/* Create/Edit Modal */}
       {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" onClick={() => { setShowCreateModal(false); setEditingCategory(null); resetForm(); }}>
-          <div className="bg-white rounded-xl shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
-            <div className="p-6 border-b border-neutral-200 flex items-center justify-between">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-neutral-950/50" onClick={() => { setShowCreateModal(false); setEditingCategory(null); resetForm(); }}>
+          <div className="bg-white rounded-xl shadow-xl border border-sand max-w-md w-full max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+            <div className="p-6 border-b border-sand flex items-center justify-between">
               <h2 className="heading-4 text-black">{editingCategory ? 'Edit Category' : 'Create Category'}</h2>
               <button onClick={() => { setShowCreateModal(false); setEditingCategory(null); resetForm(); }} className="text-taupe hover:text-black transition-colors" aria-label="Close">
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
@@ -241,35 +241,35 @@ export function CategoriesTable() {
             </div>
             <form onSubmit={handleSubmit} className="p-6 space-y-4" noValidate>
               <div>
-                <label htmlFor="slug" className="block text-sm font-medium text-neutral-700 mb-1">Slug <span className="text-red-500">*</span></label>
-                <input type="text" id="slug" value={formData.slug} onChange={e => handleChange('slug', e.target.value)} className={`w-full px-4 py-2.5 border rounded-lg text-sm ${formErrors.slug ? 'border-red-500' : 'border-neutral-300'} focus:border-gold focus:ring-gold focus:outline-none focus:ring-1`} required disabled={submitting} />
-                {formErrors.slug && <p className="mt-1 text-sm text-red-500">{formErrors.slug}</p>}
+                <label htmlFor="slug" className="block text-sm font-medium text-charcoal mb-1">Slug <span className="text-error">*</span></label>
+                <input type="text" id="slug" value={formData.slug} onChange={e => handleChange('slug', e.target.value)} className={`w-full px-4 py-2.5 border rounded-lg bg-white text-sm text-black hover:border-stone transition-colors ${formErrors.slug ? 'border-error' : 'border-sand'} focus:border-gold focus:ring-gold focus:outline-none focus:ring-1`} required disabled={submitting} />
+                {formErrors.slug && <p className="mt-1 text-sm text-error">{formErrors.slug}</p>}
               </div>
               <div>
-                <label htmlFor="label" className="block text-sm font-medium text-neutral-700 mb-1">Label <span className="text-red-500">*</span></label>
-                <input type="text" id="label" value={formData.label} onChange={e => handleChange('label', e.target.value)} className={`w-full px-4 py-2.5 border rounded-lg text-sm ${formErrors.label ? 'border-red-500' : 'border-neutral-300'} focus:border-gold focus:ring-gold focus:outline-none focus:ring-1`} required disabled={submitting} />
-                {formErrors.label && <p className="mt-1 text-sm text-red-500">{formErrors.label}</p>}
+                <label htmlFor="label" className="block text-sm font-medium text-charcoal mb-1">Label <span className="text-error">*</span></label>
+                <input type="text" id="label" value={formData.label} onChange={e => handleChange('label', e.target.value)} className={`w-full px-4 py-2.5 border rounded-lg bg-white text-sm text-black hover:border-stone transition-colors ${formErrors.label ? 'border-error' : 'border-sand'} focus:border-gold focus:ring-gold focus:outline-none focus:ring-1`} required disabled={submitting} />
+                {formErrors.label && <p className="mt-1 text-sm text-error">{formErrors.label}</p>}
               </div>
               <div>
-                <label htmlFor="shortLabel" className="block text-sm font-medium text-neutral-700 mb-1">Short Label <span className="text-red-500">*</span></label>
-                <input type="text" id="shortLabel" value={formData.shortLabel} onChange={e => handleChange('shortLabel', e.target.value)} className={`w-full px-4 py-2.5 border rounded-lg text-sm ${formErrors.shortLabel ? 'border-red-500' : 'border-neutral-300'} focus:border-gold focus:ring-gold focus:outline-none focus:ring-1`} required disabled={submitting} />
-                {formErrors.shortLabel && <p className="mt-1 text-sm text-red-500">{formErrors.shortLabel}</p>}
+                <label htmlFor="shortLabel" className="block text-sm font-medium text-charcoal mb-1">Short Label <span className="text-error">*</span></label>
+                <input type="text" id="shortLabel" value={formData.shortLabel} onChange={e => handleChange('shortLabel', e.target.value)} className={`w-full px-4 py-2.5 border rounded-lg bg-white text-sm text-black hover:border-stone transition-colors ${formErrors.shortLabel ? 'border-error' : 'border-sand'} focus:border-gold focus:ring-gold focus:outline-none focus:ring-1`} required disabled={submitting} />
+                {formErrors.shortLabel && <p className="mt-1 text-sm text-error">{formErrors.shortLabel}</p>}
               </div>
               <div>
-                <label htmlFor="href" className="block text-sm font-medium text-neutral-700 mb-1">Href <span className="text-red-500">*</span></label>
+                <label htmlFor="href" className="block text-sm font-medium text-charcoal mb-1">Href <span className="text-error">*</span></label>
                 <div className="relative">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-taupe">/shop/</span>
-                  <input type="text" id="href" value={formData.href} onChange={e => handleChange('href', e.target.value)} className={`w-full pl-20 pr-4 py-2.5 border rounded-lg text-sm ${formErrors.href ? 'border-red-500' : 'border-neutral-300'} focus:border-gold focus:ring-gold focus:outline-none focus:ring-1`} placeholder="women" required disabled={submitting} />
+                  <input type="text" id="href" value={formData.href} onChange={e => handleChange('href', e.target.value)} className={`w-full pl-20 pr-4 py-2.5 border rounded-lg bg-white text-sm text-black hover:border-stone transition-colors ${formErrors.href ? 'border-error' : 'border-sand'} focus:border-gold focus:ring-gold focus:outline-none focus:ring-1`} placeholder="women" required disabled={submitting} />
                 </div>
-                {formErrors.href && <p className="mt-1 text-sm text-red-500">{formErrors.href}</p>}
+                {formErrors.href && <p className="mt-1 text-sm text-error">{formErrors.href}</p>}
               </div>
               <div>
-                <label htmlFor="sortOrder" className="block text-sm font-medium text-neutral-700 mb-1">Sort Order</label>
-                <input type="number" id="sortOrder" value={formData.sortOrder} onChange={e => handleChange('sortOrder', parseInt(e.target.value) || 0)} className="w-full px-4 py-2.5 border border-neutral-300 rounded-lg text-sm focus:border-gold focus:ring-gold focus:outline-none focus:ring-1" min="0" disabled={submitting} />
+                <label htmlFor="sortOrder" className="block text-sm font-medium text-charcoal mb-1">Sort Order</label>
+                <input type="number" id="sortOrder" value={formData.sortOrder} onChange={e => handleChange('sortOrder', parseInt(e.target.value) || 0)} className="w-full px-4 py-2.5 border border-sand rounded-lg bg-white text-black text-sm hover:border-stone focus:border-gold focus:ring-gold focus:outline-none focus:ring-1 transition-colors" min="0" disabled={submitting} />
               </div>
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-neutral-200">
-                <button type="button" onClick={() => { setShowCreateModal(false); setEditingCategory(null); resetForm(); }} className="px-4 py-2.5 border border-neutral-300 text-neutral-700 rounded-lg font-medium hover:bg-neutral-50 transition-colors" disabled={submitting}>Cancel</button>
-                <button type="submit" className="px-4 py-2.5 bg-neutral-900 text-white rounded-lg font-medium hover:bg-neutral-800 focus:outline-none focus:ring-2 focus:ring-neutral-900 focus:ring-offset-2 disabled:opacity-50 transition-colors" disabled={submitting}>{submitting ? 'Saving...' : (editingCategory ? 'Update' : 'Create')}</button>
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-sand">
+                <button type="button" onClick={() => { setShowCreateModal(false); setEditingCategory(null); resetForm(); }} className="px-4 py-2.5 border border-sand text-charcoal rounded-lg font-medium hover:bg-cream hover:border-stone transition-colors" disabled={submitting}>Cancel</button>
+                <button type="submit" className="px-4 py-2.5 bg-gold text-neutral-950 rounded-lg font-medium shadow-sm hover:bg-gold-dark hover:shadow-md focus:outline-none focus:ring-2 focus:ring-gold focus:ring-offset-2 focus:ring-offset-cream disabled:opacity-50 transition-all" disabled={submitting}>{submitting ? 'Saving...' : (editingCategory ? 'Update' : 'Create')}</button>
               </div>
             </form>
           </div>

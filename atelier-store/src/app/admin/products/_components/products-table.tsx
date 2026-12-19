@@ -129,11 +129,11 @@ export function ProductsTable() {
 
   if (loading && !data) {
     return (
-      <div className="bg-white p-6 rounded-xl border border-neutral-200">
+      <div className="bg-white p-6 rounded-xl border border-sand">
         <div className="animate-pulse space-y-4">
-          <div className="h-8 bg-neutral-200 rounded w-1/4"></div>
-          <div className="h-4 bg-neutral-200 rounded w-full"></div>
-          <div className="h-4 bg-neutral-200 rounded w-3/4"></div>
+          <div className="h-8 bg-cream-dark rounded w-1/4"></div>
+          <div className="h-4 bg-cream-dark rounded w-full"></div>
+          <div className="h-4 bg-cream-dark rounded w-3/4"></div>
         </div>
       </div>
     );
@@ -141,13 +141,13 @@ export function ProductsTable() {
 
   if (error) {
     return (
-      <div className="bg-white p-6 rounded-xl border border-neutral-200">
-        <div className="text-red-500" role="alert">
+      <div className="bg-white p-6 rounded-xl border border-sand">
+        <div className="text-error" role="alert">
           Error: {error}
         </div>
         <button
           onClick={() => fetchProducts(data?.pagination.page || 1)}
-          className="mt-4 px-4 py-2 bg-neutral-900 text-white rounded-lg hover:bg-neutral-800 transition-colors"
+          className="mt-4 px-4 py-2 bg-gold text-neutral-950 rounded-lg font-medium hover:bg-gold-dark transition-colors"
         >
           Retry
         </button>
@@ -162,16 +162,16 @@ export function ProductsTable() {
   const { products, pagination } = data;
 
   return (
-    <div className="bg-white border border-neutral-200 rounded-xl overflow-hidden">
+    <div className="bg-white border border-sand rounded-xl overflow-hidden">
       {/* Filters */}
-      <div className="p-4 border-b border-neutral-200 flex flex-col sm:flex-row gap-4">
+      <div className="p-4 border-b border-sand flex flex-col sm:flex-row gap-4">
         <div className="flex-1 max-w-md relative">
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search products..."
-            className="w-full pl-10 pr-4 py-2 border border-neutral-300 rounded-lg text-sm focus:border-gold focus:ring-gold focus:outline-none focus:ring-1"
+            className="w-full pl-10 pr-4 py-2 border border-sand rounded-lg bg-white text-sm text-black placeholder:text-taupe hover:border-stone focus:border-gold focus:ring-gold focus:outline-none focus:ring-1 transition-colors"
           />
           <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-taupe" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -180,7 +180,7 @@ export function ProductsTable() {
         <select
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
-          className="px-4 py-2 border border-neutral-300 rounded-lg text-sm focus:border-gold focus:ring-gold focus:outline-none focus:ring-1"
+          className="px-4 py-2 border border-sand bg-white text-black rounded-lg text-sm hover:border-stone focus:border-gold focus:ring-gold focus:outline-none focus:ring-1 transition-colors"
         >
           <option value="">All Categories</option>
           {categories.map(cat => (
@@ -190,7 +190,7 @@ export function ProductsTable() {
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-4 py-2 border border-neutral-300 rounded-lg text-sm focus:border-gold focus:ring-gold focus:outline-none focus:ring-1"
+          className="px-4 py-2 border border-sand bg-white text-black rounded-lg text-sm hover:border-stone focus:border-gold focus:ring-gold focus:outline-none focus:ring-1 transition-colors"
         >
           <option value="">All Stock Status</option>
           <option value="in">In Stock</option>
@@ -202,7 +202,7 @@ export function ProductsTable() {
       {/* Table */}
       <div className="overflow-x-auto">
         <table className="w-full" role="grid">
-          <thead className="bg-neutral-50">
+          <thead className="bg-cream border-b border-sand">
             <tr>
               <th className="px-4 py-3 text-left text-xs font-medium text-taupe uppercase tracking-wider">
                 Product
@@ -254,7 +254,7 @@ export function ProductsTable() {
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-neutral-200">
+          <tbody className="divide-y divide-sand">
             {products.length === 0 ? (
               <tr>
                 <td colSpan={8} className="px-4 py-12 text-center text-taupe">
@@ -263,7 +263,7 @@ export function ProductsTable() {
               </tr>
             ) : (
               products.map(product => (
-                <tr key={product.id} className="hover:bg-neutral-50">
+                <tr key={product.id} className="transition-colors hover:bg-gold/10">
                   <td className="px-4 py-4">
                     {product.primaryImage ? (
                       <img
@@ -272,8 +272,8 @@ export function ProductsTable() {
                         className="w-16 h-16 object-cover rounded-lg"
                       />
                     ) : (
-                      <div className="w-16 h-16 bg-neutral-100 rounded-lg flex items-center justify-center">
-                        <svg className="w-8 h-8 text-neutral-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <div className="w-16 h-16 bg-cream-dark rounded-lg flex items-center justify-center">
+                        <svg className="w-8 h-8 text-stone" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                         </svg>
                       </div>
@@ -296,7 +296,7 @@ export function ProductsTable() {
                     <div className="flex items-center gap-2">
                       <span className="font-medium text-black">{formatPriceDollars(product.priceCents)}</span>
                       {product.onSale && (
-                        <span className="text-sm text-red-500 line-through">{formatPriceDollars(product.originalPriceCents!)}</span>
+                        <span className="text-sm text-taupe line-through">{formatPriceDollars(product.originalPriceCents!)}</span>
                       )}
                     </div>
                   </td>
@@ -312,7 +312,7 @@ export function ProductsTable() {
                   <td className="px-4 py-4">
                     <div className="flex flex-wrap gap-1">
                       {product.isNew && (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gold/20 text-gold/90">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gold/20 text-gold-dark">
                           New
                         </span>
                       )}
@@ -322,13 +322,13 @@ export function ProductsTable() {
                         </span>
                       )}
                       {!product.isNew && !product.onSale && (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-neutral-100 text-neutral-600">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-cream-dark text-charcoal">
                           Active
                         </span>
                       )}
                     </div>
                   </td>
-                  <td className="px-4 py-4 text-sm text-neutral-600">
+                  <td className="px-4 py-4 text-sm text-charcoal">
                     {new Date(product.addedAt).toLocaleDateString('en-US', {
                       year: 'numeric',
                       month: 'short',
@@ -339,13 +339,13 @@ export function ProductsTable() {
                     <div className="flex items-center justify-end gap-2">
                       <Link
                         href={`/admin/products/${product.id}/edit`}
-                        className="px-3 py-1.5 text-sm font-medium text-gold hover:text-gold/80 hover:bg-gold/10 rounded-lg transition-colors"
+                        className="px-3 py-1.5 text-sm font-medium text-gold-dark hover:text-gold-dark hover:bg-gold/15 rounded-lg transition-colors"
                       >
                         Edit
                       </Link>
                       <button
                         onClick={() => handleDelete(product.id, product.name)}
-                        className="px-3 py-1.5 text-sm font-medium text-red-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                        className="px-3 py-1.5 text-sm font-medium text-error hover:text-error hover:bg-error/10 rounded-lg transition-colors"
                       >
                         Delete
                       </button>
@@ -360,7 +360,7 @@ export function ProductsTable() {
 
       {/* Pagination */}
       {pagination.totalPages > 1 && (
-        <div className="px-4 py-4 border-t border-neutral-200 flex items-center justify-between">
+        <div className="px-4 py-4 border-t border-sand flex items-center justify-between">
           <p className="text-sm text-taupe">
             Showing {(pagination.page - 1) * pagination.limit + 1} to {Math.min(pagination.page * pagination.limit, pagination.total)} of {pagination.total} products
           </p>
@@ -368,17 +368,17 @@ export function ProductsTable() {
             <button
               onClick={() => fetchProducts(pagination.page - 1)}
               disabled={pagination.page === 1}
-              className="px-3 py-1.5 text-sm font-medium text-neutral-700 border border-neutral-300 rounded-lg hover:bg-neutral-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="px-3 py-1.5 text-sm font-medium text-charcoal border border-sand rounded-lg hover:bg-cream hover:border-stone disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               Previous
             </button>
-            <span className="px-3 py-1.5 text-sm font-medium text-neutral-700">
+            <span className="px-3 py-1.5 text-sm font-medium text-charcoal">
               Page {pagination.page} of {pagination.totalPages}
             </span>
             <button
               onClick={() => fetchProducts(pagination.page + 1)}
               disabled={pagination.page === pagination.totalPages}
-              className="px-3 py-1.5 text-sm font-medium text-neutral-700 border border-neutral-300 rounded-lg hover:bg-neutral-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="px-3 py-1.5 text-sm font-medium text-charcoal border border-sand rounded-lg hover:bg-cream hover:border-stone disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               Next
             </button>

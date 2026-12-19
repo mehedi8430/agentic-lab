@@ -147,7 +147,7 @@ export function ImageUpload({ value, onChange, maxFiles = 10, accept = 'image/jp
       {/* Drop Zone */}
       <div
         className={`border-2 border-dashed rounded-xl p-8 text-center transition-colors ${
-          dragging ? 'border-gold bg-gold/5' : 'border-neutral-300 hover:border-gold'
+          dragging ? 'border-gold bg-gold/5' : 'border-stone bg-cream/40 hover:border-gold hover:bg-gold/5'
         }`}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
@@ -201,7 +201,7 @@ export function ImageUpload({ value, onChange, maxFiles = 10, accept = 'image/jp
           {value.map((image, index) => (
             <div
               key={image.id || index}
-              className="relative group bg-white border border-neutral-200 rounded-xl overflow-hidden"
+              className="relative group bg-white border border-sand rounded-xl overflow-hidden"
             >
               <div className="aspect-square relative overflow-hidden">
                 <img
@@ -210,23 +210,23 @@ export function ImageUpload({ value, onChange, maxFiles = 10, accept = 'image/jp
                   className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105"
                 />
                 {image.isPrimary && (
-                  <span className="absolute top-2 left-2 bg-gold text-black text-xs font-medium px-2 py-1 rounded-full">
+                  <span className="absolute top-2 left-2 bg-gold text-neutral-950 text-xs font-medium px-2 py-1 rounded-full">
                     Primary
                   </span>
                 )}
-                <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 p-4">
+                <div className="absolute inset-0 bg-neutral-950/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 p-4">
                   <button
                     type="button"
                     onClick={() => setPrimary(index)}
                     disabled={image.isPrimary}
-                    className="bg-white text-black px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-neutral-100 disabled:opacity-50 transition-colors"
+                    className="bg-cream text-charcoal px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-cream-dark disabled:opacity-50 transition-colors"
                   >
                     Set Primary
                   </button>
                   <button
                     type="button"
                     onClick={() => removeImage(index)}
-                    className="bg-red-500 text-white px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-red-600 transition-colors"
+                    className="bg-error text-white px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-error/90 transition-colors"
                   >
                     Remove
                   </button>
@@ -238,7 +238,7 @@ export function ImageUpload({ value, onChange, maxFiles = 10, accept = 'image/jp
                   value={image.alt}
                   onChange={(e) => handleAltChange(index, e.target.value)}
                   placeholder="Alt text"
-                  className="w-full text-sm border border-neutral-300 rounded-lg px-3 py-1.5 focus:border-gold focus:outline-none focus:ring-1 focus:ring-gold"
+                  className="w-full text-sm border border-sand rounded-lg bg-white text-black px-3 py-1.5 hover:border-stone focus:border-gold focus:outline-none focus:ring-1 focus:ring-gold transition-colors"
                   aria-label={`Alt text for image ${index + 1}`}
                 />
                 <div className="flex items-center gap-2 text-xs text-taupe">
@@ -247,7 +247,7 @@ export function ImageUpload({ value, onChange, maxFiles = 10, accept = 'image/jp
                     <button
                       type="button"
                       onClick={() => reorderImages(index, index - 1)}
-                      className="p-1 hover:bg-neutral-100 rounded"
+                      className="p-1 hover:bg-gold/10 hover:text-gold-dark rounded transition-colors"
                       aria-label="Move up"
                     >
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -259,7 +259,7 @@ export function ImageUpload({ value, onChange, maxFiles = 10, accept = 'image/jp
                     <button
                       type="button"
                       onClick={() => reorderImages(index, index + 1)}
-                      className="p-1 hover:bg-neutral-100 rounded"
+                      className="p-1 hover:bg-gold/10 hover:text-gold-dark rounded transition-colors"
                       aria-label="Move down"
                     >
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">

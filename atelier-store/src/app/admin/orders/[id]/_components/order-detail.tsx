@@ -106,9 +106,9 @@ export function OrderDetail({ orderId }: OrderDetailProps) {
       pending: 'bg-amber-100 text-amber-700',
       succeeded: 'bg-green-100 text-green-700',
       failed: 'bg-red-100 text-red-700',
-      cancelled: 'bg-neutral-100 text-neutral-700',
+      cancelled: 'bg-cream-dark text-charcoal',
     };
-    return styles[status] || 'bg-neutral-100 text-neutral-700';
+    return styles[status] || 'bg-cream-dark text-charcoal';
   };
 
   const getValidTransitions = (currentStatus: string): string[] => {
@@ -121,11 +121,11 @@ export function OrderDetail({ orderId }: OrderDetailProps) {
 
   if (loading) {
     return (
-      <div className="bg-white p-6 rounded-xl border border-neutral-200">
+      <div className="bg-white p-6 rounded-xl border border-sand">
         <div className="animate-pulse space-y-4">
-          <div className="h-8 bg-neutral-200 rounded w-1/4"></div>
-          <div className="h-4 bg-neutral-200 rounded w-full"></div>
-          <div className="h-4 bg-neutral-200 rounded w-3/4"></div>
+          <div className="h-8 bg-cream-dark rounded w-1/4"></div>
+          <div className="h-4 bg-cream-dark rounded w-full"></div>
+          <div className="h-4 bg-cream-dark rounded w-3/4"></div>
         </div>
       </div>
     );
@@ -133,9 +133,9 @@ export function OrderDetail({ orderId }: OrderDetailProps) {
 
   if (error) {
     return (
-      <div className="bg-white p-6 rounded-xl border border-neutral-200">
-        <div className="text-red-500" role="alert">Error: {error}</div>
-        <button onClick={fetchOrder} className="mt-4 px-4 py-2 bg-neutral-900 text-white rounded-lg hover:bg-neutral-800 transition-colors">Retry</button>
+      <div className="bg-white p-6 rounded-xl border border-sand">
+        <div className="text-error" role="alert">Error: {error}</div>
+        <button onClick={fetchOrder} className="mt-4 px-4 py-2 bg-gold text-neutral-950 rounded-lg font-medium hover:bg-gold-dark transition-colors">Retry</button>
       </div>
     );
   }
@@ -147,7 +147,7 @@ export function OrderDetail({ orderId }: OrderDetailProps) {
   return (
     <div className="space-y-6">
       {/* Order Header */}
-      <div className="bg-white p-6 rounded-xl border border-neutral-200">
+      <div className="bg-white p-6 rounded-xl border border-sand">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h2 className="heading-4 text-black">Order {order.id.slice(0, 8)}...</h2>
@@ -162,7 +162,7 @@ export function OrderDetail({ orderId }: OrderDetailProps) {
                 value={order.status}
                 onChange={e => handleStatusChange(e.target.value)}
                 disabled={updatingStatus}
-                className="px-3 py-2 border border-neutral-300 rounded-lg text-sm focus:border-gold focus:ring-gold focus:outline-none focus:ring-1"
+                className="px-3 py-2 border border-sand rounded-lg bg-white text-black text-sm hover:border-stone focus:border-gold focus:ring-gold focus:outline-none focus:ring-1 transition-colors"
               >
                 <option value={order.status} disabled>Change to...</option>
                 {validTransitions.map(status => (
@@ -170,7 +170,7 @@ export function OrderDetail({ orderId }: OrderDetailProps) {
                 ))}
               </select>
             )}
-            <Link href="/admin/orders" className="px-4 py-2 border border-neutral-300 text-sm font-medium text-neutral-700 rounded-lg hover:bg-neutral-50 transition-colors">Back to Orders</Link>
+            <Link href="/admin/orders" className="px-4 py-2 border border-sand text-sm font-medium text-charcoal rounded-lg hover:bg-cream hover:border-stone transition-colors">Back to Orders</Link>
           </div>
         </div>
       </div>
@@ -179,14 +179,14 @@ export function OrderDetail({ orderId }: OrderDetailProps) {
         {/* Left Column - Items & Totals */}
         <div className="lg:col-span-2 space-y-6">
           {/* Order Items */}
-          <div className="bg-white rounded-xl border border-neutral-200 overflow-hidden">
-            <div className="p-4 border-b border-neutral-200">
+          <div className="bg-white rounded-xl border border-sand overflow-hidden">
+            <div className="p-4 border-b border-sand">
               <h3 className="heading-5 text-black">Order Items ({order.items.length})</h3>
             </div>
-            <div className="divide-y divide-neutral-200">
+            <div className="divide-y divide-sand">
               {order.items.map(item => (
                 <div key={item.id} className="p-4 flex gap-4">
-                  <div className="w-20 h-20 flex-shrink-0 rounded-lg bg-neutral-100 overflow-hidden relative">
+                  <div className="w-20 h-20 flex-shrink-0 rounded-lg bg-cream-dark overflow-hidden relative">
                     {item.imageUrl ? (
                       <Image src={item.imageUrl} alt={item.name} fill className="object-cover" sizes="80px" />
                     ) : (
@@ -194,7 +194,7 @@ export function OrderDetail({ orderId }: OrderDetailProps) {
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <Link href={`/shop/${item.product?.slug || ''}`} className="font-medium text-black hover:text-gold transition-colors truncate block">
+                    <Link href={`/shop/${item.product?.slug || ''}`} className="font-medium text-black hover:text-gold-dark transition-colors truncate block">
                       {item.name}
                     </Link>
                     <div className="text-sm text-taupe mt-1">
@@ -203,7 +203,7 @@ export function OrderDetail({ orderId }: OrderDetailProps) {
                     </div>
                   </div>
                   <div className="flex items-center gap-4 text-right">
-                    <span className="font-mono text-neutral-600">Qty: {item.quantity}</span>
+                    <span className="font-mono text-charcoal">Qty: {item.quantity}</span>
                     <span className="font-medium text-black">{formatCurrency(item.priceCents * item.quantity, order.currency)}</span>
                   </div>
                 </div>
@@ -212,7 +212,7 @@ export function OrderDetail({ orderId }: OrderDetailProps) {
           </div>
 
           {/* Order Totals */}
-          <div className="bg-white rounded-xl border border-neutral-200 p-6">
+          <div className="bg-white rounded-xl border border-sand p-6">
             <h3 className="heading-5 text-black mb-4">Order Summary</h3>
             <div className="space-y-2">
               <div className="flex justify-between text-sm">
@@ -227,7 +227,7 @@ export function OrderDetail({ orderId }: OrderDetailProps) {
                 <span className="text-taupe">Tax</span>
                 <span className="font-medium">Included</span>
               </div>
-              <div className="border-t border-neutral-200 pt-2 flex justify-between">
+              <div className="border-t border-sand pt-2 flex justify-between">
                 <span className="font-medium text-black">Total</span>
                 <span className="font-medium text-black text-lg">{formatCurrency(order.totalCents, order.currency)}</span>
               </div>
@@ -236,7 +236,7 @@ export function OrderDetail({ orderId }: OrderDetailProps) {
 
           {/* Payment Info */}
           {(order.paymentIntentId || order.stripeCustomerId || order.stripeSessionId) && (
-            <div className="bg-white rounded-xl border border-neutral-200 p-6">
+            <div className="bg-white rounded-xl border border-sand p-6">
               <h3 className="heading-5 text-black mb-4">Payment Information</h3>
               <dl className="space-y-2 text-sm">
                 {order.paymentIntentId && (
@@ -264,7 +264,7 @@ export function OrderDetail({ orderId }: OrderDetailProps) {
                   </div>
                 )}
                 {order.failureMessage && (
-                  <div className="flex justify-between text-red-500">
+                  <div className="flex justify-between text-error">
                     <dt className="text-taupe">Failure Message</dt>
                     <dd className="font-medium">{order.failureMessage}</dd>
                   </div>
@@ -277,7 +277,7 @@ export function OrderDetail({ orderId }: OrderDetailProps) {
         {/* Right Column - Customer & Addresses */}
         <div className="space-y-6">
           {/* Customer Info */}
-          <div className="bg-white rounded-xl border border-neutral-200 p-6">
+          <div className="bg-white rounded-xl border border-sand p-6">
             <h3 className="heading-5 text-black mb-4">Customer</h3>
             <dl className="space-y-3 text-sm">
               {order.customer ? (
@@ -302,18 +302,18 @@ export function OrderDetail({ orderId }: OrderDetailProps) {
           </div>
 
           {/* Shipping Address */}
-          <div className="bg-white rounded-xl border border-neutral-200 p-6">
+          <div className="bg-white rounded-xl border border-sand p-6">
             <div className="flex items-center justify-between mb-4">
               <h3 className="heading-5 text-black">Shipping Address</h3>
               <button
                 onClick={() => setShowAddressModal('shipping')}
-                className="px-3 py-1.5 text-sm font-medium text-gold hover:text-gold/80 hover:bg-gold/10 rounded-lg transition-colors"
+                className="px-3 py-1.5 text-sm font-medium text-gold-dark hover:text-gold-dark hover:bg-gold/15 rounded-lg transition-colors"
               >
                 View
               </button>
             </div>
             {order.shippingAddress ? (
-              <address className="not-italic text-sm text-neutral-600 leading-relaxed">
+              <address className="not-italic text-sm text-charcoal leading-relaxed">
                 {order.shippingAddress.name}<br />
                 {order.shippingAddress.line1}<br />
                 {order.shippingAddress.line2 && <>{order.shippingAddress.line2}<br /></>}
@@ -326,18 +326,18 @@ export function OrderDetail({ orderId }: OrderDetailProps) {
           </div>
 
           {/* Billing Address */}
-          <div className="bg-white rounded-xl border border-neutral-200 p-6">
+          <div className="bg-white rounded-xl border border-sand p-6">
             <div className="flex items-center justify-between mb-4">
               <h3 className="heading-5 text-black">Billing Address</h3>
               <button
                 onClick={() => setShowAddressModal('billing')}
-                className="px-3 py-1.5 text-sm font-medium text-gold hover:text-gold/80 hover:bg-gold/10 rounded-lg transition-colors"
+                className="px-3 py-1.5 text-sm font-medium text-gold-dark hover:text-gold-dark hover:bg-gold/15 rounded-lg transition-colors"
               >
                 View
               </button>
             </div>
             {order.billingAddress ? (
-              <address className="not-italic text-sm text-neutral-600 leading-relaxed">
+              <address className="not-italic text-sm text-charcoal leading-relaxed">
                 {order.billingAddress.name}<br />
                 {order.billingAddress.line1}<br />
                 {order.billingAddress.line2 && <>{order.billingAddress.line2}<br /></>}
@@ -351,7 +351,7 @@ export function OrderDetail({ orderId }: OrderDetailProps) {
 
           {/* Metadata */}
           {order.metadata && Object.keys(order.metadata).length > 0 && (
-            <div className="bg-white rounded-xl border border-neutral-200 p-6">
+            <div className="bg-white rounded-xl border border-sand p-6">
               <h3 className="heading-5 text-black mb-4">Additional Information</h3>
               <dl className="space-y-2 text-sm">
                 {Object.entries(order.metadata).map(([key, value]) => (
@@ -365,11 +365,11 @@ export function OrderDetail({ orderId }: OrderDetailProps) {
           )}
 
           {/* Timeline */}
-          <div className="bg-white rounded-xl border border-neutral-200 p-6">
+          <div className="bg-white rounded-xl border border-sand p-6">
             <h3 className="heading-5 text-black mb-4">Timeline</h3>
             <div className="space-y-4">
               <div className="flex items-start gap-3">
-                <div className="w-2 h-2 rounded-full bg-neutral-900 mt-2 flex-shrink-0"></div>
+                <div className="w-2 h-2 rounded-full bg-charcoal mt-2 flex-shrink-0"></div>
                 <div>
                   <p className="font-medium text-black">Order Created</p>
                   <p className="text-sm text-taupe">{formatDate(order.createdAt)}</p>
@@ -395,7 +395,7 @@ export function OrderDetail({ orderId }: OrderDetailProps) {
               )}
               {order.status === 'cancelled' && (
                 <div className="flex items-start gap-3">
-                  <div className="w-2 h-2 rounded-full bg-neutral-500 mt-2 flex-shrink-0"></div>
+                  <div className="w-2 h-2 rounded-full bg-taupe mt-2 flex-shrink-0"></div>
                   <div>
                     <p className="font-medium text-black">Order Cancelled</p>
                     <p className="text-sm text-taupe">{formatDate(order.updatedAt)}</p>
@@ -416,16 +416,16 @@ export function OrderDetail({ orderId }: OrderDetailProps) {
 
       {/* Address Modal */}
       {showAddressModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" onClick={() => setShowAddressModal(null)}>
-          <div className="bg-white rounded-xl shadow-xl max-w-md w-full" onClick={e => e.stopPropagation()}>
-            <div className="p-6 border-b border-neutral-200 flex items-center justify-between">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-neutral-950/50" onClick={() => setShowAddressModal(null)}>
+          <div className="bg-white rounded-xl shadow-xl border border-sand max-w-md w-full" onClick={e => e.stopPropagation()}>
+            <div className="p-6 border-b border-sand flex items-center justify-between">
               <h2 className="heading-4 text-black capitalize">{showAddressModal} Address</h2>
               <button onClick={() => setShowAddressModal(null)} className="text-taupe hover:text-black transition-colors" aria-label="Close">
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
               </button>
             </div>
             <div className="p-6">
-              <address className="not-italic text-sm text-neutral-600 leading-relaxed">
+              <address className="not-italic text-sm text-charcoal leading-relaxed">
                 {showAddressModal === 'shipping' && order.shippingAddress && (
                   <>
                     {order.shippingAddress.name}<br />

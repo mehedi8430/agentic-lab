@@ -14,20 +14,24 @@ export function AdminSidebar() {
   ];
 
   const isActive = (segment: string) => {
-    return activeSegment === segment ? "text-gold" : "text-black";
+    return activeSegment === segment;
   };
 
-  const hoverClass = "hover:bg-neutral-100 hover:text-gold transition-colors";
+  const itemClass = (segment: string) => {
+    return isActive(segment)
+      ? "bg-gold/10 text-gold-dark font-medium"
+      : "text-black hover:bg-gold/10 hover:text-gold-dark";
+  };
 
   return (
-    <div className="fixed top-0 left-0 w-64 h-full bg-white border-r border-neutral-200 pt-20 z-10 bg-opacity-95 backdrop-blur-md hidden lg:block">
+    <div className="fixed top-0 left-0 w-64 h-full bg-white border-r border-sand pt-20 z-10 bg-opacity-95 backdrop-blur-md hidden lg:block">
       <nav className="px-4 pb-8">
         <ul className="space-y-1">
           {navItems.map((item) => (
             <li key={item.href}>
               <Link
                 href={item.href}
-                className={`block px-4 py-3 rounded-lg ${hoverClass} ${isActive(item.segment)}`}
+                className={`block px-4 py-3 rounded-lg transition-colors ${itemClass(item.segment)}`}
               >
                 {item.label}
               </Link>

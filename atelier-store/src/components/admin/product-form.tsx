@@ -148,18 +148,18 @@ export function ProductForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-8" noValidate>
       {submitError && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg" role="alert">
+        <div className="bg-error/10 border border-error/30 text-error px-4 py-3 rounded-lg" role="alert">
           {submitError}
         </div>
       )}
 
       {/* Basic Information */}
-      <section className="bg-white border border-neutral-200 rounded-xl p-6">
+      <section className="bg-white border border-sand rounded-xl p-6">
         <h2 className="heading-4 text-black mb-6">Basic Information</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <label htmlFor="name" className="block text-sm font-medium text-neutral-700 mb-1">
-              Product Name <span className="text-red-500">*</span>
+            <label htmlFor="name" className="block text-sm font-medium text-charcoal mb-1">
+              Product Name <span className="text-error">*</span>
             </label>
             <input
               type="text"
@@ -167,18 +167,18 @@ export function ProductForm({
               value={formData.name}
               onChange={(e) => handleChange('name', e.target.value)}
               className={`w-full px-4 py-2.5 border rounded-lg text-sm transition-colors ${
-                errors.name ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : 'border-neutral-300 focus:border-gold focus:ring-gold'
+                errors.name ? 'border-error bg-white text-black hover:border-stone focus:border-error focus:ring-error focus:outline-none focus:ring-1' : 'border-sand bg-white text-black hover:border-stone focus:border-gold focus:ring-gold focus:outline-none focus:ring-1'
               }`}
               placeholder="e.g., Silk Evening Gown"
               required
               disabled={submitting}
             />
-            {errors.name && <p className="mt-1 text-sm text-red-500">{errors.name}</p>}
+            {errors.name && <p className="mt-1 text-sm text-error">{errors.name}</p>}
           </div>
 
           <div>
-            <label htmlFor="slug" className="block text-sm font-medium text-neutral-700 mb-1">
-              Slug <span className="text-red-500">*</span>
+            <label htmlFor="slug" className="block text-sm font-medium text-charcoal mb-1">
+              Slug <span className="text-error">*</span>
             </label>
             <div className="relative">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-taupe">atelier-store.com/product/</span>
@@ -188,27 +188,27 @@ export function ProductForm({
                 value={formData.slug}
                 onChange={(e) => handleChange('slug', e.target.value)}
                 className={`w-full pl-44 pr-4 py-2.5 border rounded-lg text-sm transition-colors ${
-                  errors.slug ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : 'border-neutral-300 focus:border-gold focus:ring-gold'
+                  errors.slug ? 'border-error bg-white text-black hover:border-stone focus:border-error focus:ring-error focus:outline-none focus:ring-1' : 'border-sand bg-white text-black hover:border-stone focus:border-gold focus:ring-gold focus:outline-none focus:ring-1'
                 }`}
                 placeholder="silk-evening-gown"
                 required
                 disabled={submitting}
               />
             </div>
-            {errors.slug && <p className="mt-1 text-sm text-red-500">{errors.slug}</p>}
+            {errors.slug && <p className="mt-1 text-sm text-error">{errors.slug}</p>}
             <p className="mt-1 text-xs text-taupe">Auto-generated from name. Must be unique.</p>
           </div>
 
           <div>
-            <label htmlFor="categoryId" className="block text-sm font-medium text-neutral-700 mb-1">
-              Category <span className="text-red-500">*</span>
+            <label htmlFor="categoryId" className="block text-sm font-medium text-charcoal mb-1">
+              Category <span className="text-error">*</span>
             </label>
             <select
               id="categoryId"
               value={formData.categoryId}
               onChange={(e) => handleChange('categoryId', e.target.value)}
               className={`w-full px-4 py-2.5 border rounded-lg text-sm transition-colors ${
-                errors.categoryId ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : 'border-neutral-300 focus:border-gold focus:ring-gold'
+                errors.categoryId ? 'border-error bg-white text-black hover:border-stone focus:border-error focus:ring-error focus:outline-none focus:ring-1' : 'border-sand bg-white text-black hover:border-stone focus:border-gold focus:ring-gold focus:outline-none focus:ring-1'
               }`}
               required
               disabled={submitting}
@@ -218,12 +218,12 @@ export function ProductForm({
                 <option key={cat.id} value={cat.id}>{cat.label}</option>
               ))}
             </select>
-            {errors.categoryId && <p className="mt-1 text-sm text-red-500">{errors.categoryId}</p>}
+            {errors.categoryId && <p className="mt-1 text-sm text-error">{errors.categoryId}</p>}
           </div>
 
           <div>
-            <label htmlFor="addedAt" className="block text-sm font-medium text-neutral-700 mb-1">
-              Added Date <span className="text-red-500">*</span>
+            <label htmlFor="addedAt" className="block text-sm font-medium text-charcoal mb-1">
+              Added Date <span className="text-error">*</span>
             </label>
             <input
               type="date"
@@ -231,17 +231,17 @@ export function ProductForm({
               value={formData.addedAt}
               onChange={(e) => handleChange('addedAt', e.target.value)}
               className={`w-full px-4 py-2.5 border rounded-lg text-sm transition-colors ${
-                errors.addedAt ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : 'border-neutral-300 focus:border-gold focus:ring-gold'
+                errors.addedAt ? 'border-error bg-white text-black hover:border-stone focus:border-error focus:ring-error focus:outline-none focus:ring-1' : 'border-sand bg-white text-black hover:border-stone focus:border-gold focus:ring-gold focus:outline-none focus:ring-1'
               }`}
               required
               disabled={submitting}
             />
-            {errors.addedAt && <p className="mt-1 text-sm text-red-500">{errors.addedAt}</p>}
+            {errors.addedAt && <p className="mt-1 text-sm text-error">{errors.addedAt}</p>}
           </div>
         </div>
 
         <div className="mt-6">
-          <label htmlFor="description" className="block text-sm font-medium text-neutral-700 mb-1">
+          <label htmlFor="description" className="block text-sm font-medium text-charcoal mb-1">
             Description
           </label>
           <textarea
@@ -249,7 +249,7 @@ export function ProductForm({
             value={formData.description}
             onChange={(e) => handleChange('description', e.target.value)}
             rows={4}
-            className="w-full px-4 py-2.5 border border-neutral-300 rounded-lg text-sm focus:border-gold focus:ring-gold focus:outline-none transition-colors"
+            className="w-full px-4 py-2.5 border border-sand rounded-lg bg-white text-black text-sm placeholder:text-taupe hover:border-stone focus:border-gold focus:ring-gold focus:outline-none focus:ring-1 transition-colors"
             placeholder="Describe the product, materials, fit, care instructions..."
             disabled={submitting}
           />
@@ -257,12 +257,12 @@ export function ProductForm({
       </section>
 
       {/* Pricing */}
-      <section className="bg-white border border-neutral-200 rounded-xl p-6">
+      <section className="bg-white border border-sand rounded-xl p-6">
         <h2 className="heading-4 text-black mb-6">Pricing</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <label htmlFor="priceCents" className="block text-sm font-medium text-neutral-700 mb-1">
-              Price <span className="text-red-500">*</span>
+            <label htmlFor="priceCents" className="block text-sm font-medium text-charcoal mb-1">
+              Price <span className="text-error">*</span>
             </label>
             <div className="relative">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-taupe">$</span>
@@ -272,18 +272,18 @@ export function ProductForm({
                 value={formatPrice(formData.priceCents)}
                 onChange={(e) => handleChange('priceCents', parsePrice(e.target.value))}
                 className={`w-full pl-8 pr-4 py-2.5 border rounded-lg text-sm text-right transition-colors ${
-                  errors.priceCents ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : 'border-neutral-300 focus:border-gold focus:ring-gold'
+                  errors.priceCents ? 'border-error bg-white text-black hover:border-stone focus:border-error focus:ring-error focus:outline-none focus:ring-1' : 'border-sand bg-white text-black hover:border-stone focus:border-gold focus:ring-gold focus:outline-none focus:ring-1'
                 }`}
                 placeholder="0.00"
                 required
                 disabled={submitting}
               />
             </div>
-            {errors.priceCents && <p className="mt-1 text-sm text-red-500">{errors.priceCents}</p>}
+            {errors.priceCents && <p className="mt-1 text-sm text-error">{errors.priceCents}</p>}
           </div>
 
           <div>
-            <label htmlFor="originalPriceCents" className="block text-sm font-medium text-neutral-700 mb-1">
+            <label htmlFor="originalPriceCents" className="block text-sm font-medium text-charcoal mb-1">
               Original Price (Sale)
             </label>
             <div className="relative">
@@ -294,13 +294,13 @@ export function ProductForm({
                 value={formData.originalPriceCents ? formatPrice(formData.originalPriceCents) : ''}
                 onChange={(e) => handleChange('originalPriceCents', e.target.value ? parsePrice(e.target.value) : null)}
                 className={`w-full pl-8 pr-4 py-2.5 border rounded-lg text-sm text-right transition-colors ${
-                  errors.originalPriceCents ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : 'border-neutral-300 focus:border-gold focus:ring-gold'
+                  errors.originalPriceCents ? 'border-error bg-white text-black hover:border-stone focus:border-error focus:ring-error focus:outline-none focus:ring-1' : 'border-sand bg-white text-black hover:border-stone focus:border-gold focus:ring-gold focus:outline-none focus:ring-1'
                 }`}
                 placeholder="0.00"
                 disabled={submitting}
               />
             </div>
-            {errors.originalPriceCents && <p className="mt-1 text-sm text-red-500">{errors.originalPriceCents}</p>}
+            {errors.originalPriceCents && <p className="mt-1 text-sm text-error">{errors.originalPriceCents}</p>}
             <p className="mt-1 text-xs text-taupe">Leave empty if not on sale. Must be higher than sale price.</p>
           </div>
         </div>
@@ -311,21 +311,21 @@ export function ProductForm({
               type="checkbox"
               checked={formData.isNew}
               onChange={(e) => handleChange('isNew', e.target.checked)}
-              className="w-4 h-4 border-neutral-300 rounded focus:ring-gold focus:ring-2 text-gold"
+              className="w-4 h-4 border-sand rounded focus:ring-gold focus:ring-2 text-gold"
               disabled={submitting}
             />
-            <span className="text-sm font-medium text-neutral-700">Mark as New Arrival</span>
+            <span className="text-sm font-medium text-charcoal">Mark as New Arrival</span>
           </label>
         </div>
       </section>
 
       {/* Inventory */}
-      <section className="bg-white border border-neutral-200 rounded-xl p-6">
+      <section className="bg-white border border-sand rounded-xl p-6">
         <h2 className="heading-4 text-black mb-6">Inventory</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <label htmlFor="stockQuantity" className="block text-sm font-medium text-neutral-700 mb-1">
-              Stock Quantity <span className="text-red-500">*</span>
+            <label htmlFor="stockQuantity" className="block text-sm font-medium text-charcoal mb-1">
+              Stock Quantity <span className="text-error">*</span>
             </label>
             <input
               type="number"
@@ -334,40 +334,40 @@ export function ProductForm({
               value={formData.stockQuantity}
               onChange={(e) => handleChange('stockQuantity', parseInt(e.target.value) || 0)}
               className={`w-full px-4 py-2.5 border rounded-lg text-sm transition-colors ${
-                errors.stockQuantity ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : 'border-neutral-300 focus:border-gold focus:ring-gold'
+                errors.stockQuantity ? 'border-error bg-white text-black hover:border-stone focus:border-error focus:ring-error focus:outline-none focus:ring-1' : 'border-sand bg-white text-black hover:border-stone focus:border-gold focus:ring-gold focus:outline-none focus:ring-1'
               }`}
               required
               disabled={submitting}
             />
-            {errors.stockQuantity && <p className="mt-1 text-sm text-red-500">{errors.stockQuantity}</p>}
+            {errors.stockQuantity && <p className="mt-1 text-sm text-error">{errors.stockQuantity}</p>}
           </div>
         </div>
       </section>
 
       {/* Images */}
-      <section className="bg-white border border-neutral-200 rounded-xl p-6">
-        <h2 className="heading-4 text-black mb-6">Product Images <span className="text-red-500">*</span></h2>
+      <section className="bg-white border border-sand rounded-xl p-6">
+        <h2 className="heading-4 text-black mb-6">Product Images <span className="text-error">*</span></h2>
         <ImageUpload
           value={formData.images}
           onChange={(images) => handleChange('images', images)}
           maxFiles={10}
         />
-        {errors.images && <p className="mt-2 text-sm text-red-500">{errors.images}</p>}
+        {errors.images && <p className="mt-2 text-sm text-error">{errors.images}</p>}
       </section>
 
       {/* Actions */}
-      <div className="flex items-center justify-end gap-4 pt-6 border-t border-neutral-200">
+      <div className="flex items-center justify-end gap-4 pt-6 border-t border-sand">
         <button
           type="button"
           onClick={() => window.history.back()}
-          className="px-6 py-2.5 border border-neutral-300 text-neutral-700 rounded-lg font-medium hover:bg-neutral-50 transition-colors"
+          className="px-6 py-2.5 border border-sand text-charcoal rounded-lg font-medium hover:bg-cream hover:border-stone transition-colors"
           disabled={submitting}
         >
           Cancel
         </button>
         <button
           type="submit"
-          className="px-6 py-2.5 bg-neutral-900 text-white rounded-lg font-medium hover:bg-neutral-800 focus:outline-none focus:ring-2 focus:ring-neutral-900 focus:ring-offset-2 disabled:opacity-50 transition-colors"
+          className="px-6 py-2.5 bg-gold text-neutral-950 rounded-lg font-medium shadow-sm hover:bg-gold-dark hover:shadow-md focus:outline-none focus:ring-2 focus:ring-gold focus:ring-offset-2 focus:ring-offset-cream disabled:opacity-50 transition-all"
           disabled={submitting}
         >
           {submitting ? 'Saving...' : submitLabel}
