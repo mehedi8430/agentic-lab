@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { AlertDialog } from '@/components/ui/alert-dialog';
 import { formatPriceDollars } from '@/lib/catalog-shared';
 
 interface Product {
@@ -42,6 +43,9 @@ export function ProductsTable() {
   const [sortBy, setSortBy] = useState('addedAt');
   const [sortOrder, setSortOrder] = useState('desc');
   const [categories, setCategories] = useState<Array<{id: string; label: string}>>([]);
+  const [alertOpen, setAlertOpen] = useState(false);
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null);
 
   // Fetch categories for filter
   useEffect(() => {
@@ -106,25 +110,35 @@ export function ProductsTable() {
     }
   };
 
-  const handleDelete = async (id: string, name: string) => {
-    if (!confirm(`Are you sure you want to delete "${name}"? This action cannot be undone.`)) {
-      return;
-    }
+  const handleDelete = (id: string, name: string) => {
+    setDeleteTarget({ id, name });
+    setDeleteConfirmOpen(true);
+  };
 
+  const handleDeleteConfirm = async () => {
+    if (!deleteTarget) return;
+    setDeleteConfirmOpen(false);
+    setAlertOpen(true);
     try {
-      const response = await fetch(`/api/admin/products/${id}`, {
+      const response = await fetch(`/api/admin/products/${deleteTarget.id}`, {
         method: 'DELETE',
       });
-
+      const result = await response.json();
       if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.error || 'Failed to delete product');
+        throw new Error(result.error || 'Failed to delete product');
       }
-
-      fetchProducts(data?.pagination.page || 1);
+      setAlertOpen(false);
+      fetchProducts();
+      setDeleteTarget(null);
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to delete product');
+      setAlertOpen(false);
+      setError(err instanceof Error ? err.message : 'Failed to delete product');
     }
+  };
+
+  const handleDeleteCancel = () => {
+    setDeleteConfirmOpen(false);
+    setDeleteTarget(null);
   };
 
   if (loading && !data) {
@@ -384,6 +398,29 @@ export function ProductsTable() {
             </button>
           </div>
         </div>
+      )}
+
+      {/* Alert Dialog for delete confirmation and errors */}
+      {alertOpen && (
+        <AlertDialog
+          title="Operation Failed"
+          message={error || 'Please try again.'}
+          confirmLabel="OK"
+          open={alertOpen}
+          onConfirm={() => setAlertOpen(false)}
+        />
+      )}
+
+      {deleteConfirmOpen && deleteTarget && (
+        <AlertDialog
+          title="Confirm Delete"
+          message={`Are you sure you want to delete "${deleteTarget.name}"? This action cannot be undone.`}
+          confirmLabel="Delete"
+          cancelLabel="Cancel"
+          open={deleteConfirmOpen}
+          onConfirm={handleDeleteConfirm}
+          onCancel={handleDeleteCancel}
+        />
       )}
     </div>
   );

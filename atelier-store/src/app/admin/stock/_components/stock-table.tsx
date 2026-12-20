@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect } from "react";
+import { AlertDialog } from "@/components/ui/alert-dialog";
 
 const LOW_STOCK_THRESHOLD = 10;
 
@@ -39,6 +40,7 @@ export function StockTable() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editQuantity, setEditQuantity] = useState(0);
   const [saving, setSaving] = useState<string | null>(null);
+  const [alertOpen, setAlertOpen] = useState(false);
 
   const fetchStock = async () => {
     setLoading(true);
@@ -47,7 +49,7 @@ export function StockTable() {
       const params = new URLSearchParams();
       if (filters.search) params.set('search', filters.search);
       if (filters.status !== 'all') params.set('stockStatus', filters.status);
-      const response = await fetch(`/api/admin/stock?${params.toString()}`);
+      const response = await fetch(`/api/admin/stock?params.toString()`);
       const data: { stockItems?: ApiStockItem[]; error?: string } = await response.json();
       if (!response.ok) throw new Error(data.error || 'Failed to fetch stock');
       setStockItems(
@@ -91,7 +93,7 @@ export function StockTable() {
       if (!response.ok) throw new Error(data.error || 'Failed to update stock');
       fetchStock();
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to update stock');
+      setAlertOpen(true);
     } finally {
       setSaving(null);
       setEditingId(null);
@@ -119,7 +121,7 @@ export function StockTable() {
       if (!response.ok) throw new Error(data.error || 'Failed to bulk update stock');
       fetchStock();
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to bulk update stock');
+      setAlertOpen(true);
     }
   };
 
@@ -144,7 +146,6 @@ export function StockTable() {
     );
   }
 
-  const filteredItems = stockItems;
   const lowStockCount = stockItems.filter(i => i.isLowStock && !i.isOutOfStock).length;
   const outOfStockCount = stockItems.filter(i => i.isOutOfStock).length;
 
@@ -266,7 +267,7 @@ export function StockTable() {
                     </div>
                   </td>
                 </tr>
-              ))
+              ))}
             )}
           </tbody>
         </table>

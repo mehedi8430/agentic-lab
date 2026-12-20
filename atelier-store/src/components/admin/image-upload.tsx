@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useCallback, useRef, DragEvent } from 'react';
+import { useState, useCallback, useRef, DragEvent } from "react";
+import { AlertDialog } from "@/components/ui/alert-dialog";
 
 export interface UploadedImage {
   url: string;
@@ -22,6 +23,8 @@ export function ImageUpload({ value, onChange, maxFiles = 10, accept = 'image/jp
   const [uploading, setUploading] = useState(false);
   const [previewUrls, setPreviewUrls] = useState<string[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [alertOpen, setAlertOpen] = useState(false);
+  const [alertMessage, setAlertMessage] = useState('');
 
   // Create object URLs for previews
   const createPreviews = useCallback((files: FileList | File[]) => {
@@ -46,7 +49,8 @@ export function ImageUpload({ value, onChange, maxFiles = 10, accept = 'image/jp
     const filesToUpload = newFiles.slice(0, availableSlots);
 
     if (filesToUpload.length === 0) {
-      alert(`Maximum ${maxFiles} images allowed`);
+      setAlertMessage(`Maximum ${maxFiles} images allowed`);
+      setAlertOpen(true);
       return;
     }
 
@@ -77,7 +81,8 @@ export function ImageUpload({ value, onChange, maxFiles = 10, accept = 'image/jp
       onChange([...value, ...newImages]);
     } catch (error) {
       console.error('Upload error:', error);
-      alert(error instanceof Error ? error.message : 'Failed to upload images');
+      setAlertMessage(error instanceof Error ? error.message : 'Failed to upload images');
+      setAlertOpen(true);
     } finally {
       setUploading(false);
       revokePreviews(previewUrls);
@@ -278,6 +283,17 @@ export function ImageUpload({ value, onChange, maxFiles = 10, accept = 'image/jp
         <p className="text-sm text-taupe text-center">
           Maximum {maxFiles} images reached. Remove an image to add more.
         </p>
+      )}
+
+      {/* Alert Dialog */}
+      {alertOpen && (
+        <AlertDialog
+          title="Upload Error"
+          message={alertMessage}
+          confirmLabel="OK"
+          open={alertOpen}
+          onConfirm={() => setAlertOpen(false)}
+        />
       )}
     </div>
   );
