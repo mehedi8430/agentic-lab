@@ -8,7 +8,6 @@ import {
 } from '@/db/schema';
 import { eq, and } from 'drizzle-orm';
 import { verifyAdminRole, createAdminErrorResponse } from '@/lib/admin-auth';
-import { nanoid } from 'nanoid';
 
 export async function GET(
   request: Request,
@@ -192,7 +191,7 @@ export async function PUT(
     for (let i = 0; i < imageUrls.length; i++) {
       if (imageUrls[i]) {
         await db.insert(imagesTable).values({
-          id: nanoid(),
+          id: crypto.randomUUID(),
           productId: id,
           url: imageUrls[i],
           alt: imageAlts[i] || name,

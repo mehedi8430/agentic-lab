@@ -8,7 +8,6 @@ import {
 } from '@/db/schema';
 import { eq, desc, asc, ilike, or, and } from 'drizzle-orm';
 import { verifyAdminRole, createAdminErrorResponse } from '@/lib/admin-auth';
-import { nanoid } from 'nanoid';
 
 export async function GET(request: Request) {
   try {
@@ -144,7 +143,7 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    console.log('Cookie header:', request.headers.get('cookie'));
+    // console.log('Cookie header:', request.headers.get('cookie'));
     const { user, isAdmin } = await verifyAdminRole(request);
     console.log('Verify admin result:', JSON.stringify({ user, isAdmin }));
     if (!isAdmin) {
@@ -187,7 +186,7 @@ export async function POST(request: Request) {
     }
 
     // Create product
-    const productId = nanoid();
+    const productId = crypto.randomUUID();
     console.log('Creating product with:', { originalPriceCents, originalPriceCentsType: typeof originalPriceCents });
     await db.insert(productsTable).values({
       id: productId,
@@ -203,7 +202,7 @@ export async function POST(request: Request) {
 
     // Create stock record
     await db.insert(stockTable).values({
-      id: nanoid(),
+      id: crypto.randomUUID(),
       productId,
       quantity: stockQuantity,
     });
@@ -222,7 +221,7 @@ export async function POST(request: Request) {
       for (let i = 0; i < imageUrls.length; i++) {
         if (imageUrls[i]) {
           await db.insert(imagesTable).values({
-            id: nanoid(),
+            id: crypto.randomUUID(),
             productId,
             url: imageUrls[i],
             alt: imageAlts[i] || name,
