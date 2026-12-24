@@ -148,6 +148,7 @@ export function StockTable() {
 
   const lowStockCount = stockItems.filter(i => i.isLowStock && !i.isOutOfStock).length;
   const outOfStockCount = stockItems.filter(i => i.isOutOfStock).length;
+  const filteredItems = stockItems;
 
   return (
     <div className="bg-white border border-sand rounded-xl overflow-hidden">
@@ -267,7 +268,7 @@ export function StockTable() {
                     </div>
                   </td>
                 </tr>
-              ))}
+              ))
             )}
           </tbody>
         </table>

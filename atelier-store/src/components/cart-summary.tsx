@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import { validateStock, updateCartQuantity, CartLineItem, Size } from "@/lib/cart";
-import Image from "next/image";
 import { formatPriceDollars } from "@/lib/catalog-shared";
 import { AlertDialog } from "@/components/ui/alert-dialog";
 
@@ -21,13 +20,30 @@ async function fetchEnrichedCart(): Promise<CartLineItem[]> {
     throw new Error(errorData.error || "Failed to fetch cart details");
   }
 
-  return res.json();
+  const data = await res.json();
+  return Array.isArray(data) ? data : (data.items || []);
 }
 
 export function CartSummary() {
   const [items, setItems] = useState<CartLineItem[]>([]);
   const [isUpdating, setIsUpdating] = useState<string | null>(null);
   const [alertOpen, setAlertOpen] = useState(false);
+
+  useEffect(() => {
+    fetchEnrichedCart()
+      .then((enriched) => {
+        setItems(enriched);
+        // Clean up localStorage if rawCart had items that aren't valid/returned anymore
+        const rawCart = JSON.parse(localStorage.getItem("atelier-store-cart") || "[]");
+        if (rawCart.length > 0 && enriched.length === 0) {
+          localStorage.removeItem("atelier-store-cart");
+          window.dispatchEvent(new CustomEvent("cart-updated"));
+        }
+      })
+      .catch((err) => {
+        console.error("Failed to load cart details:", err);
+      });
+  }, []);
 
   const handleChangeQuantity = async (productId: string, size: Size, newQuantity: number) => {
     setIsUpdating(productId);
@@ -57,7 +73,7 @@ export function CartSummary() {
   };
 
   const subtotal = items.reduce(
-    (total, item) => total + item.priceCents * item.quantity,
+    (total, item) => total + (item.price ?? 0) * item.quantity,
     0
   );
 
@@ -70,10 +86,10 @@ export function CartSummary() {
           {items.map((item, index) => (
             <div key={index} className="border rounded-lg p-4">
               <div className="flex items-center gap-3">
-                {item.primaryImage ? (
+                {item.image ? (
                   <img
-                    src={item.primaryImage.url}
-                    alt={item.primaryImage.alt}
+                    src={item.image}
+                    alt={item.alt}
                     className="w-16 h-16 object-cover rounded"
                   />
                 ) : (
@@ -89,16 +105,16 @@ export function CartSummary() {
                 </div>
                 <div className="flex items-center gap-2">
                   <button
-                    onClick={() => handleChangeQuantity(item.id, item.size, item.quantity - 1)}
-                    disabled={item.quantity <= 1 || isUpdating === item.id}
+                    onClick={() => handleChangeQuantity(item.productId, item.size!, item.quantity - 1)}
+                    disabled={item.quantity <= 1 || isUpdating === item.productId}
                     className="px-2 py-1 border border-sand rounded text-sm hover:border-gold transition-colors"
                   >
                     -
                   </button>
                   <span className="mx-2 font-medium text-black">{item.quantity}</span>
                   <button
-                    onClick={() => handleChangeQuantity(item.id, item.size, item.quantity + 1)}
-                    disabled={isUpdating === item.id}
+                    onClick={() => handleChangeQuantity(item.productId, item.size!, item.quantity + 1)}
+                    disabled={isUpdating === item.productId}
                     className="px-2 py-1 border border-sand rounded text-sm hover:border-gold transition-colors"
                   >
                     +
@@ -106,11 +122,11 @@ export function CartSummary() {
                 </div>
               </div>
               <div className="text-right">
-                <span className="font-medium text-black">{formatPriceDollars(item.priceCents)}</span>
+                <span className="font-medium text-black">{formatPriceDollars(item.price)}</span>
                 <span className="text-xs text-taupe">× {item.quantity}</span>
               </div>
             </div>
-          )}
+          ))}
 
           {/* Alert Dialog for stock errors */}
           {alertOpen && (

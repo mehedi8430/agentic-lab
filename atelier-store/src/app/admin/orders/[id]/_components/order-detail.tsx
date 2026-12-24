@@ -220,10 +220,10 @@ export function OrderDetail({ orderId }: { orderId: string }) {
           disabled={updatingStatus}
         >
           <option value="pending">Pending</option>
-          <option value="paid" {order.status === 'paid' ? 'selected' : ''}>Paid</option>
-          <option value="shipped" {order.status === 'shipped' ? 'selected' : ''}>Shipped</option>
-          <option value="delivered" {order.status === 'delivered' ? 'selected' : ''}>Delivered</option>
-          <option value="cancelled" {order.status === 'cancelled' ? 'selected' : ''}>Cancelled</option>
+          <option value="paid" selected={order.status === 'paid'}>Paid</option>
+          <option value="shipped" selected={order.status === 'shipped'}>Shipped</option>
+          <option value="delivered" selected={order.status === 'delivered'}>Delivered</option>
+          <option value="cancelled" selected={order.status === 'cancelled'}>Cancelled</option>
         </select>
       </div>
 

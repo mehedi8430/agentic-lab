@@ -1,6 +1,6 @@
 "use client";
 
-import { useCartCount } from "@/hooks/use-cart-count";
+import { useCartCount } from "@/hooks/use-cart-count"; // Keep import
 import Link from "next/link";
 
 /**
@@ -13,7 +13,7 @@ export function CartBadge() {
     <span className="relative inline-block">
       <Link
         href="/cart"
-        className="relative link text-black hover:text-gold transition-colors"
+        className="relative inline-flex items-center justify-center p-1 text-black hover:text-gold transition-colors"
         aria-label="Shopping Cart"
       >
         <svg
@@ -30,7 +30,7 @@ export function CartBadge() {
           <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
         </svg>
         {count > 0 && (
-          <span className="absolute -top-1 -right-1 w-5 h-5 bg-gold text-black text-xs font-semibold rounded-full flex items-center justify-center animate-in fade-in zoom-in-75 duration-150">
+          <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 bg-gold text-black text-[11px] font-bold rounded-full flex items-center justify-center border border-white shadow-xs leading-none pointer-events-none">
             {count}
           </span>
         )}

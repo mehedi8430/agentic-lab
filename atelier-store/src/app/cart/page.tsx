@@ -22,7 +22,7 @@ export default function CartPage() {
           </h1>
           <div className="w-12 h-px bg-gold mx-auto mb-4" />
         </div>
-        <CartSummary onClose={handleClose} />
+        <CartSummary />
       </div>
     </div>
   );
