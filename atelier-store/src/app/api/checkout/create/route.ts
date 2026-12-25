@@ -8,6 +8,7 @@ import {
 } from '@/db/schema';
 import { eq, or, inArray } from 'drizzle-orm';
 import Stripe from 'stripe';
+import { auth } from '@/lib/auth';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   apiVersion: '2026-11-18.endive',
@@ -54,11 +55,21 @@ async function findProductByIdOrSlug(productId: string) {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { cartItems, userId, shippingAddress, billingAddress } = body as { cartItems: CartItem[]; userId: string; shippingAddress?: string; billingAddress?: string };
+    const { cartItems, shippingAddress, billingAddress } = body as { cartItems: CartItem[]; shippingAddress?: string; billingAddress?: string };
 
-    if (!cartItems || cartItems.length === 0 || !userId) {
+    // Resolve userId from authenticated session instead of trusting client-supplied value
+    const authSession = await auth.api.getSession({ headers: request.headers });
+    if (!authSession?.user) {
       return NextResponse.json(
-        { error: 'Cart is empty or user not provided' },
+        { error: 'Unauthorized: must be signed in to checkout' },
+        { status: 401 }
+      );
+    }
+    const userId = authSession.user.id;
+
+    if (!cartItems || cartItems.length === 0) {
+      return NextResponse.json(
+        { error: 'Cart is empty' },
         { status: 400 }
       );
     }
@@ -164,12 +175,13 @@ export async function POST(request: Request) {
 
     // 3. Create checkout session
     const orderId = crypto.randomUUID();
-    const session = await stripe.checkout.sessions.create({
-      mode: 'payment' as const,
-      line_items: lineItems,
-      success_url: `${request.headers.get('origin')}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${request.headers.get('origin')}/checkout/cancel`,
-      metadata: {
+    const stripeSession = await stripe.checkout.sessions.create(
+      {
+        mode: 'payment' as const,
+        line_items: lineItems,
+        success_url: `${request.headers.get('origin')}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${request.headers.get('origin')}/checkout/cancel`,
+        metadata: {
         orderId,
         userId,
         totalCents: totalCents.toString(),
@@ -183,7 +195,9 @@ export async function POST(request: Request) {
       payment_intent_data: {
         metadata: { orderId, userId },
       },
-    });
+    },
+      { idempotencyKey: orderId }
+    );
 
     // 4. Create order record in database BEFORE redirecting to Stripe
     const orderResult = await db
@@ -192,14 +206,14 @@ export async function POST(request: Request) {
         id: orderId,
         userId,
         status: 'pending',
-        stripeCustomerId: session.customer as string | null,
-        stripeSessionId: session.id,
+        stripeCustomerId: stripeSession.customer as string | null,
+        stripeSessionId: stripeSession.id,
         totalCents,
         currency: 'usd',
         shippingAddress,
         billingAddress,
         metadata: JSON.stringify({
-          ...session.metadata,
+          ...stripeSession.metadata,
           cartItems: cartItems.map((c: CartItem) => ({
             productId: c.productId,
             quantity: c.quantity,
@@ -239,8 +253,8 @@ export async function POST(request: Request) {
     }
 
     return NextResponse.json({
-      sessionId: session.id,
-      url: session.url,
+      sessionId: stripeSession.id,
+      url: stripeSession.url,
       orderId: order.id,
     });
   } catch (error) {

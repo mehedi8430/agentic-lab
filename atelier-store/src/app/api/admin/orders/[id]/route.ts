@@ -140,14 +140,34 @@ export async function PUT(
     const validTransitions: Record<string, string[]> = {
       pending: ['succeeded', 'failed', 'cancelled'],
       failed: ['cancelled'],
-      // succeeded and cancelled are terminal states
+      // succeeded and cancelled are terminal states — no further transitions
     };
 
-    if (currentStatus !== status && validTransitions[currentStatus] && !validTransitions[currentStatus].includes(status)) {
+    // Idempotent same-status no-op: reject to avoid accidental re-processing
+    if (currentStatus === status) {
+      return NextResponse.json(
+        { error: `Order is already in status '${status}'` },
+        { status: 400 }
+      );
+    }
+
+    if (validTransitions[currentStatus] && !validTransitions[currentStatus].includes(status)) {
       return NextResponse.json(
         { error: `Cannot transition from ${currentStatus} to ${status}` },
         { status: 400 }
       );
+    }
+
+    // Prevent marking an order as succeeded without payment confirmation
+    if (status === 'succeeded' && currentStatus === 'pending') {
+      // Only allow if the order has been paid via Stripe webhook
+      // (webhook sets paidAt; manual admin override without paidAt is blocked)
+      if (!existingOrder[0].paidAt) {
+        return NextResponse.json(
+          { error: 'Cannot mark order as succeeded without payment confirmation' },
+          { status: 400 }
+        );
+      }
     }
 
     // Update order status

@@ -5,6 +5,7 @@ import {
   products as productsTable,
 } from '@/db/schema';
 import { eq, or } from 'drizzle-orm';
+import { isUuid } from '@/lib/stock-service';
 
 export async function POST(request: Request) {
   try {
@@ -29,7 +30,7 @@ export async function POST(request: Request) {
       .from(productsTable)
       .leftJoin(stockTable, eq(stockTable.productId, productsTable.id))
       .where(
-        productId.length === 36 && productId.includes('-')
+        isUuid(productId)
           ? or(eq(productsTable.id, productId), eq(productsTable.slug, productId))
           : eq(productsTable.slug, productId)
       )

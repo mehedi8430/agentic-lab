@@ -2,12 +2,15 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import Stripe from 'stripe';
 import { db } from '@/db/db';
-import { orders as ordersTable } from '@/db/schema';
-import { eq } from 'drizzle-orm';
+import {
+  orders as ordersTable,
+  orderItems as orderItemsTable,
+  stock as stockTable,
+} from '@/db/schema';
+import { eq, sql } from 'drizzle-orm';
+import { decrementStock } from '@/lib/stock-service';
 
-// In-memory store for processed webhook IDs to handle duplicates
-// In production, use a persistent store like Redis or a database table
-const processedWebhookIds = new Set<string>();
+import { processedWebhookEvents as processedEventsTable } from '@/db/schema';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   apiVersion: '2026-11-18.endive',
@@ -43,22 +46,22 @@ async function verifyWebhookSignature(
   return { stripeEvent: event, isValid: true };
 }
 
-// Check if webhook has already been processed
-function isWebhookProcessed(eventId: string): boolean {
-  return processedWebhookIds.has(eventId);
+// Check if webhook has already been processed (persistent DB store)
+async function isWebhookProcessed(eventId: string): Promise<boolean> {
+  const existing = await db
+    .select({ id: processedEventsTable.id })
+    .from(processedEventsTable)
+    .where(eq(processedEventsTable.id, eventId))
+    .limit(1);
+  return existing.length > 0;
 }
 
-// Mark webhook as processed
-function markWebhookProcessed(eventId: string): void {
-  processedWebhookIds.add(eventId);
-  // Clean up old webhook IDs to prevent memory growth
-  // Keep only the most recent 1000 IDs
-  if (processedWebhookIds.size > 1000) {
-    const entries = Array.from(processedWebhookIds);
-    // Remove oldest 500 entries
-    const toRemove = entries.slice(0, 500);
-    toRemove.forEach(id => processedWebhookIds.delete(id));
-  }
+// Mark webhook as processed (persistent DB store)
+async function markWebhookProcessed(eventId: string, type: string): Promise<void> {
+  await db
+    .insert(processedEventsTable)
+    .values({ id: eventId, type })
+    .onConflictDoNothing();
 }
 
 export async function POST(request: NextRequest) {
@@ -84,12 +87,10 @@ export async function POST(request: NextRequest) {
 
     // Handle duplicate webhook delivery safely
     const eventId = stripeEvent.id;
-    if (isWebhookProcessed(eventId)) {
+    if (await isWebhookProcessed(eventId)) {
       console.log(`Webhook already processed: ${eventId}`);
       return NextResponse.json({ received: true, duplicate: true });
     }
-
-    markWebhookProcessed(eventId);
 
     // Handle the event
     switch (stripeEvent.type) {
@@ -126,13 +127,31 @@ export async function POST(request: NextRequest) {
             })
             .where(eq(ordersTable.id, existingOrders[0].id));
         } else if (existingOrders.length === 0) {
-          // Order might not exist yet if webhook arrives before order creation
-          // This can happen due to race conditions; log and continue
-          console.log(`Order for Stripe session ${session.id} not found when processing checkout.session.completed`);
+          // Order not found - return error so Stripe retries
+          console.error(`Order for Stripe session ${session.id} not found when processing checkout.session.completed`);
+          return NextResponse.json(
+            { error: 'Order not found' },
+            { status: 500 }
+          );
         }
         // If already succeeded, do nothing (idempotent)
 
-        // TODO: Fulfillment - could trigger email, inventory updates, etc.
+        // Decrement inventory for each order item (idempotent guard: only if newly succeeded)
+        if (existingOrders.length > 0 && existingOrders[0].status !== 'succeeded') {
+          const items = await db
+            .select({ productId: orderItemsTable.productId, quantity: orderItemsTable.quantity })
+            .from(orderItemsTable)
+            .where(eq(orderItemsTable.orderId, existingOrders[0].id));
+
+          for (const item of items) {
+            const ok = await decrementStock(item.productId, item.quantity);
+            if (!ok) {
+              console.error(
+                `Insufficient stock when decrementing for order ${existingOrders[0].id}, product ${item.productId} (requested ${item.quantity})`
+              );
+            }
+          }
+        }
         break;
       }
 
@@ -156,7 +175,11 @@ export async function POST(request: NextRequest) {
               })
               .where(eq(ordersTable.id, metadata.orderId));
           } else if (existingOrder.length === 0) {
-            console.log(`Order ${metadata.orderId} not found when processing payment_intent.payment_failed`);
+            console.error(`Order ${metadata.orderId} not found when processing payment_intent.payment_failed`);
+            return NextResponse.json(
+              { error: 'Order not found' },
+              { status: 500 }
+            );
           }
           // If already failed, do nothing (idempotent)
         }
@@ -184,6 +207,12 @@ export async function POST(request: NextRequest) {
               status: 'cancelled',
             })
             .where(eq(ordersTable.id, existingOrders[0].id));
+        } else if (existingOrders.length === 0) {
+          console.error(`Order for Stripe session ${session.id} not found when processing checkout.session.expired`);
+          return NextResponse.json(
+            { error: 'Order not found' },
+            { status: 500 }
+          );
         }
         // If already cancelled, do nothing (idempotent)
         break;
@@ -192,6 +221,9 @@ export async function POST(request: NextRequest) {
       default:
         console.log(`Unhandled event type: ${stripeEvent.type}`);
     }
+
+    // Mark as processed only after successful handling (not on early 500 returns)
+    await markWebhookProcessed(eventId, stripeEvent.type);
 
     return NextResponse.json({ received: true });
   } catch (error: unknown) {

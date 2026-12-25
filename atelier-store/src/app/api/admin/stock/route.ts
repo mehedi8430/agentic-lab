@@ -8,6 +8,7 @@ import {
 } from '@/db/schema';
 import { eq, desc, asc, ilike, or, and, sql } from 'drizzle-orm';
 import { verifyAdminRole, createAdminErrorResponse } from '@/lib/admin-auth';
+import { validateQuantity, upsertStock } from '@/lib/stock-service';
 
 export async function GET(request: Request) {
   try {
@@ -160,32 +161,46 @@ export async function PUT(request: Request) {
         { status: 400 }
       );
     }
+    if (updates.length > 100) {
+      return NextResponse.json(
+        { error: 'Too many updates (max 100)' },
+        { status: 400 }
+      );
+    }
 
-    // Validate each update
+    const seen = new Set<string>();
     for (const update of updates) {
-      if (!update.productId || typeof update.quantity !== 'number' || update.quantity < 0) {
+      if (!update.productId || typeof update.productId !== 'string') {
+        return NextResponse.json({ error: 'productId is required' }, { status: 400 });
+      }
+      if (!validateQuantity(update.quantity)) {
         return NextResponse.json(
-          { error: 'Each update must have productId and non-negative quantity' },
+          { error: `Invalid quantity for ${update.productId}` },
           { status: 400 }
         );
       }
+      if (seen.has(update.productId)) {
+        return NextResponse.json({ error: 'Duplicate productId in updates' }, { status: 400 });
+      }
+      seen.add(update.productId);
     }
 
-    // Perform bulk update
-    const results = [];
-    for (const update of updates) {
-      const result = await db
-        .update(stockTable)
-        .set({
-          quantity: update.quantity,
-          updatedAt: new Date(),
-        })
-        .where(eq(stockTable.productId, update.productId))
-        .returning({ productId: stockTable.productId, quantity: stockTable.quantity });
-
-      if (result.length > 0) {
-        results.push(result[0]);
-      }
+    const results: { productId: string; quantity: number }[] = [];
+    try {
+      await db.transaction(async (tx) => {
+        for (const update of updates) {
+          const { productId, quantity } = await upsertStock(
+            update.productId,
+            update.quantity,
+            tx,
+          );
+          results.push({ productId, quantity });
+        }
+      });
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : 'Update failed';
+      const status = msg === 'Product not found' ? 404 : 400;
+      return NextResponse.json({ error: msg }, { status });
     }
 
     return NextResponse.json({ updated: results });

@@ -54,7 +54,9 @@ export function ProductDetailView({ product }: Props) {
     setShowSizeError(false);
   };
 
+  const LOW_STOCK_THRESHOLD = 10;
   const isInStock = product.stockQuantity > 0;
+  const isLowStock = isInStock && product.stockQuantity <= LOW_STOCK_THRESHOLD;
 
   useEffect(() => {
     // Initialize selected size if not set but product has sizes
@@ -194,12 +196,14 @@ export function ProductDetailView({ product }: Props) {
 
             {/* Stock Indicator */}
             <div className="flex items-center gap-2 mb-8">
-              <span className={`w-2 h-2 rounded-full inline-block ${isInStock ? 'bg-success' : 'bg-error'}`} />
+              <span className={`w-2 h-2 rounded-full inline-block ${isInStock ? (isLowStock ? 'bg-warning' : 'bg-success') : 'bg-error'}`} />
               <span className="body-sm text-charcoal font-medium">
-                {isInStock ? 'In Stock' : 'Out of Stock'}
+                {isInStock ? (isLowStock ? 'Low Stock' : 'In Stock') : 'Out of Stock'}
               </span>
               {isInStock && (
-                <span className="body-xs text-taupe">— Ready to ship</span>
+                <span className="body-xs text-taupe">
+                  {isLowStock ? `— Only ${product.stockQuantity} left` : '— Ready to ship'}
+                </span>
               )}
             </div>
 
